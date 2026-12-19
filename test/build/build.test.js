@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { build, inline } from '../../build/build.mjs';
+import { contrast } from '../../build/touch-colors.mjs';
 import * as content from '../../src/content/index.js';
 
 const MAX_BYTES = 11 * 1024 * 1024;
@@ -55,10 +56,40 @@ test('the stylesheet was inlined, not linked', () => {
   assert.ok(!html.includes('<link rel="stylesheet"'));
 });
 
+test('the first frame is independent of fonts, artwork, JavaScript and the guest', () => {
+  const early = html.slice(0, html.indexOf('<picture>'));
+  assert.ok(Buffer.byteLength(early) < 16 * 1024, 'show the boot signal in the first 16 KiB');
+  assert.match(early, /class="boot-logo"/);
+  assert.match(early, /class="boot-caption"/);
+  assert.doesNotMatch(early, /@font-face|<script/);
+  const painted = html.slice(0, html.indexOf('<script id="om-res">'));
+  assert.ok(Buffer.byteLength(painted) < 240 * 1024, 'draw the full room within 240 KiB');
+  assert.equal(painted.match(/data:image\/webp;base64,/g).length, 2);
+});
+
+const resources = JSON.parse(html.match(/window\.__OM_RES__ = (.*?);\s*<\/script>/s)[1]);
+
+test('small touch labels have 4.5:1 contrast without changing guest colours', () => {
+  assert.equal(contrast('#000000', '#ffffff'), 21);
+  const source = JSON.parse(
+    fs.readFileSync(new URL('../../vendor/guest/themes.json', import.meta.url)),
+  );
+  for (const [name, original] of Object.entries(source)) {
+    const { touch_red, touch_accent, ...guest } = resources.themes[name];
+    assert.deepEqual(guest, original, name);
+    assert.ok(contrast(touch_red, guest.lighter_background) >= 4.5, `${name} Ctrl+C`);
+    for (const surface of [guest.lighter_background, guest.background, guest.selection]) {
+      assert.ok(contrast(touch_accent, surface) >= 4.5, `${name} accent on ${surface}`);
+    }
+  }
+  const tokyo = resources.themes['tokyo-night'];
+  assert.equal(tokyo.touch_accent, tokyo.accent);
+  assert.equal(tokyo.touch_red, tokyo.red);
+});
+
 test('the PC runs from the inlined worker, firmware, kernel and root filesystem', () => {
   assert.ok(!html.includes('three-src'));
   assert.doesNotMatch(html, /<script[^>]+\bsrc=/i);
-  const resources = JSON.parse(html.match(/window\.__OM_RES__ = (.*?);\s*<\/script>/s)[1]);
   const pc = JSON.parse(html.match(/window\.mountGuest\((\{.*?\})\);/s)[1]);
   assert.ok(html.indexOf('id="om-pc"') < 3 * 1024 * 1024, 'keep first paint below 3 MiB');
   const binary = (key) => Buffer.from(resources[key] || pc[key], 'base64');

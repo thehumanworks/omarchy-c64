@@ -12,6 +12,11 @@ entry point, and [Debugging](DEBUGGING.md) maps symptoms to focused tests.
 composition in `classic()` for `#c64`. The detailed C64 tables below apply to
 that route. Both editions ship together. Only the desktop starts a worker.
 
+- `site/boot.css` and the loader in `site/index.html` precede the application.
+  The wordmark and animated strip arrive first. A responsive picture fills in
+  the desk using the two original generated WebP illustrations in `site/boot/`.
+  The desktop reveals the study as soon as it is ready. Reduced motion
+  disables the animations and crossfade.
 - `scene/study.js` projects two generated photographic plates onto a depth
   mesh using a perspective camera. An off-axis view keeps the glass plane
   registered to the DOM while objects in front of and behind it move.
@@ -25,13 +30,19 @@ that route. Both editions ship together. Only the desktop starts a worker.
   The desktop uses native DOM controls over the glass for keyboard access,
   touch, text selection and reliable terminal rendering. `screen/sprites.js`
   holds original pixel artwork. `runtime/widgets.js` owns accessible controls.
+- `site/touch.css`, `runtime/viewport.js` and `runtime/terminal-keys.js` handle
+  narrow windows, mobile keyboard sizing, scrollback and terminal keys.
+  See [Mobile controls](MOBILE-CONTROLS.md).
 - `runtime/apps.js` renders local app views and mixed-case documents exposed
   through `content/index.js`. The same JSON still feeds the PETSCII normalizer.
 - `runtime/guest.js` owns the terminal and worker bridge. `runtime/files.js`
   owns the Files app and its request protocol. `runtime/vm-worker.js` runs
   v86 separately from the UI. See [the guest guide](../guest/README.md).
 - `build/guest.mjs` supplies all guest assets, typography and third-party
-  notices to the inliner. Only locally bundled code is loaded. Build output
+  notices to the inliner. Desktop styles and fonts travel with the UI.
+  The compressed worker arrives with the guest, after the async app script.
+  A promise queues input and resize messages until the worker can accept them.
+  Only locally bundled code is loaded. Build output
   is capped at 11 MiB including the entire PC.
 
 ## Contracts
@@ -132,7 +143,7 @@ projection details.
 ## Build and maintenance tools
 
 `build/build.mjs` bundles `src/main.js` with esbuild, base64-encodes `assets/`
-into `window.__OM_RES__`, and replaces the `APP`, `RES` and `CSS` markers in
+into `window.__OM_RES__`, and replaces the boot artwork, `APP`, `RES`, `PC` and `CSS` markers in
 `site/index.html`. Missing markers fail the build. Build tests create their own
 temporary bundle; e2e tests use `dist/index.html` from `npm run build`.
 `npm run dev` watches `src/`, `content/`, `site/`, `assets/` on port 8000.

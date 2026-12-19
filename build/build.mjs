@@ -60,17 +60,25 @@ export function inline(html, token, value) {
 
 export async function build(outFile) {
   const [app, guest] = await Promise.all([bundle(), guestAssets()]);
-  const { bios, wasm, kernel, root: disk, ...ui } = guest;
+  const { bios, wasm, kernel, worker, root: disk, ...ui } = guest;
   let html = read(at('site', 'index.html'));
-  html = inline(
-    html,
-    'CSS',
-    [read(at('site', 'styles.css')), terminalStyles(), read(at('site', 'desktop.css'))].join('\n'),
-  );
+  // The logo and indicator can paint before the browser even reaches the
+  // illustration. Fonts, xterm and desktop styles arrive with the desktop.
+  const boot = inline(read(at('site', 'boot.css')), 'LOGO', ui.logo);
+  html = inline(html, 'CSS', [read(at('site', 'styles.css')), boot].join('\n'));
+  for (const key of ['desk', 'portrait']) {
+    const bytes = fs.readFileSync(at('site', 'boot', `${key}.webp`));
+    html = inline(html, key.toUpperCase(), `data:image/webp;base64,${bytes.toString('base64')}`);
+  }
+  ui.styles = [
+    terminalStyles(),
+    read(at('site', 'desktop.css')),
+    read(at('site', 'touch.css')),
+  ].join('\n');
   html = inline(html, 'RES', JSON.stringify({ ...readAssets(), ...ui }).replaceAll('<', '\\u003c'));
   html = inline(html, 'APP', app);
   // The async module can paint the room before the last 8 MiB reach the parser.
-  html = inline(html, 'PC', JSON.stringify({ bios, wasm, kernel, root: disk }));
+  html = inline(html, 'PC', JSON.stringify({ bios, wasm, kernel, worker, root: disk }));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html);
   return html.length;

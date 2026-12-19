@@ -1,6 +1,7 @@
 // Touch uses the photographed monitor controls and never opens an HTML overlay.
 import { expect, test } from '@playwright/test';
 import { openSite, skipBoot, state } from './helpers/page.js';
+import { swipe } from './helpers/touch.js';
 import { probeHint, tubeRegion } from './helpers/probe.js';
 
 const PHONE = { width: 390, height: 844 };
@@ -13,21 +14,6 @@ async function tubePoint(page, viewport = PHONE) {
   expect(hit).not.toBeNull();
   return hit;
 }
-/** A finger drag over the tube, dispatched through CDP so it is a real touch. */
-async function swipe(page, from, dy, steps = 8) {
-  const cdp = await page.context().newCDPSession(page);
-  const at = (y) => [{ x: from.x, y, radiusX: 6, radiusY: 6, force: 1, id: 1 }];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(from.y) });
-  for (let i = 1; i <= steps; i++) {
-    await cdp.send('Input.dispatchTouchEvent', {
-      type: 'touchMove',
-      touchPoints: at(Math.round(from.y + (dy * i) / steps)),
-    });
-  }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await cdp.detach();
-}
-
 test.describe('touch device', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: PHONE });
   test('HELP stays on the CRT with no badge or input overlay', async ({ page }) => {

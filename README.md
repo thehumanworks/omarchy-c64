@@ -42,6 +42,22 @@ books, floppies and keyboard. Drag a dial or use its arrow keys. The power
 switch suspends the guest. Use **Links → C64 edition** or append `#c64` to
 visit the original BASIC interface with its documents and touch rocker.
 
+## On a phone
+
+Tap **Open launcher** to browse all eight apps. Tap **Search** to type.
+In Terminal, swipe to read earlier output or tap the screen to type. The
+keyboard button hides or reopens the keyboard. While you type, the active
+app uses the space above the keyboard. Dismiss it to return to the room.
+
+- Tap the four arrows for cursor keys, Home, End and Enter. Hold a direction
+  to repeat. Up recalls the last command.
+- Tap **Ctrl**, then a letter. Try **Ctrl** then **L** to clear the screen.
+  **Ctrl+C** stops a running command. **Tab** completes names.
+- On a narrow monitor, tap the other app's name in the title bar to switch
+  between Terminal and a second app. The guest keeps running.
+
+## Project
+
 Based on [thehumanworks/omarchy-c64](https://github.com/thehumanworks/omarchy-c64)
 at `83c7a03`. The original deployment and archived content remain separate
 from the browser port. See [Guest build and distribution](guest/README.md)

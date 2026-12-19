@@ -1,16 +1,28 @@
+import { terminalKeys, touchTerminal } from './terminal-keys.js';
+import { touchMode } from './viewport.js';
+import { el } from './widgets.js';
 import { fileChannel } from './files.js';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 
-export async function createGuest({ worker }, boot, onTheme) {
-  const compressed = new Blob([Uint8Array.from(atob(worker), (c) => c.charCodeAt(0))]);
+async function startWorker({ worker, ...images }, onmessage, onerror) {
+  const compressed = new Response(Uint8Array.from(atob(worker), (c) => c.charCodeAt(0)));
   const script = await new Response(
-    compressed.stream().pipeThrough(new DecompressionStream('gzip')),
+    compressed.body.pipeThrough(new DecompressionStream('gzip')),
   ).arrayBuffer();
   const blob = new Blob([script], { type: 'text/javascript' });
   const url = URL.createObjectURL(blob);
   const vm = new Worker(url);
   URL.revokeObjectURL(url);
+  vm.onerror = onerror;
+  vm.onmessage = onmessage;
+  vm.postMessage({ ...images, cols: innerWidth < 520 ? 36 : 72 });
+  return vm;
+}
+
+// The emulator travels with the disk image. A single promise keeps early
+// input and resize events in order even on a slow connection.
+export function createGuest(boot, onTheme) {
   const term = new Terminal({
     fontFamily: 'Jet, monospace',
     fontSize: 14,
@@ -21,28 +33,44 @@ export async function createGuest({ worker }, boot, onTheme) {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
-  const send = (text, port = 1) => vm.postMessage({ text, port });
+  const post = (message) => machine.then((vm) => vm?.postMessage(message));
+  const send = (text, port = 1) => post({ text, port });
   const channel = fileChannel(send);
-  const pane = document.createElement('div');
-  pane.className = 'console';
+  const pane = el('div', 'console');
+  const host = el('div', 'terminal-host');
+  pane.append(host);
+  const keys = terminalKeys(term);
+  const body = el('div', 'terminal-body');
+  body.append(pane, keys.root);
+  touchTerminal(pane, term);
+  pane.addEventListener('click', (event) => {
+    if (event.pointerType === 'mouse') term.focus();
+  });
   let opened = false;
   function resize() {
     if (!pane.offsetWidth) return;
-    term.options.fontSize = Math.max(12, Math.min(18, Math.round(pane.offsetWidth / 46)));
+    const size = Math.max(12, Math.min(18, Math.round(pane.offsetWidth / 46)));
+    // Keep the prompt legible on phones. FitAddon measures the unpadded
+    // host so neither the last line nor the rightmost column gets clipped.
+    const phone = Math.min(14, Math.floor(pane.offsetWidth / 25));
+    const maximum = pane.clientHeight < 155 ? 13 : 16;
+    term.options.fontSize = touchMode() ? Math.min(maximum, Math.max(size, phone)) : size;
     fit.fit();
   }
   new ResizeObserver(resize).observe(pane);
   term.onResize(({ cols, rows }) => send(`size ${rows} ${cols}\n`));
-  term.onData((text) => send(text, 0));
+  term.onData((text) => send(keys.transform(text), 0));
   term.writeln('Booting Arch Linux 32 …');
   let started = false;
   let control = () => {};
-  const fail = () => {
-    if (!started) term.writeln('Guest unavailable. Reload in a WebAssembly-enabled browser.');
-  };
   let timeout;
-  vm.onerror = fail;
-  vm.onmessage = ({ data }) => {
+  function fail() {
+    clearTimeout(timeout);
+    if (started || pane.dataset.ready === 'false') return;
+    pane.dataset.ready = 'false';
+    term.writeln('Guest unavailable. Reload in a WebAssembly-enabled browser.');
+  }
+  function receive({ data }) {
     if (data.error) fail();
     if (data.record?.startsWith('file ')) channel.accept(data.record);
     if (data.output) term.write(data.output);
@@ -53,28 +81,34 @@ export async function createGuest({ worker }, boot, onTheme) {
     }
     if (data.record) control(data.record);
     if (data.record?.startsWith('theme ')) onTheme(data.record.slice(6));
-  };
-  const cols = innerWidth < 520 ? 36 : 72;
-  boot.then((images) => {
-    timeout = setTimeout(fail, 45000);
-    vm.postMessage({ ...images, cols });
-  });
+  }
+  const machine = boot
+    .then((images) => {
+      timeout = setTimeout(fail, 45000);
+      return startWorker(images, receive, fail);
+    })
+    .catch(fail);
   return {
-    pane,
-    request: channel.request,
+    pane: body,
+    async request(...args) {
+      // A slow download should not use up the file service's response timer.
+      if (!(await machine)) throw new Error('Guest unavailable. Reload the page to try again.');
+      return channel.request(...args);
+    },
     onControl(fn) {
       control = fn;
     },
     focus() {
       if (!opened) {
-        term.open(pane);
+        term.open(host);
+        keys.attach();
         opened = true;
       }
       resize();
-      term.focus();
+      if (!touchMode()) term.focus();
     },
     pause(paused) {
-      vm.postMessage({ paused });
+      post({ paused });
     },
     apply(name, colors, notify) {
       const { background, foreground, accent, red, green, blue, yellow, magenta, cyan } = colors;

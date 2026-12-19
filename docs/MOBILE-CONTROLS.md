@@ -1,5 +1,37 @@
 # Mobile monitor controls
 
+## Browser desktop
+
+Use the [phone guide](../README.md#on-a-phone) to try the touch launcher
+and terminal. The browser supplies the text keyboard. Opening the launcher
+or switching to Terminal leaves it closed. Only deliberate input requests
+should open it. Keep text fields at least 16 CSS pixels to avoid iOS focus zoom.
+
+`runtime/viewport.js` tracks the visible rectangle and the unoccluded layout
+height. Keyboard mode fits the focused app above the keyboard, including
+when Safari pans the viewport. It preserves the monitor size, zoom, workspace,
+window state and guest session. `site/touch.css` applies the temporary layout
+and the phone-sized launcher, title bar and terminal controls. The build
+derives high-contrast label colours in `build/touch-colors.mjs` when the
+original accent or red falls below 4.5:1. Guest colours stay unchanged.
+
+`runtime/terminal-keys.js` forwards keystrokes through xterm. A tap on Ctrl
+applies once. Arrow keys follow application cursor mode. Pointer capture
+keeps the text field focused, allows directional repeat and cancels a held
+key on release, cancellation or loss of focus. A swipe moves the terminal
+scrollback by character rows. On particularly short monitors, the arrow
+toggle replaces the first row of keys to preserve the command line.
+
+Check both the visual viewport and layout viewport paths in
+`test/e2e/mobile-desktop.spec.js`. A physical phone test should also open
+and dismiss the native keyboard in Search, Terminal and Files, rotate with
+a command in progress, and check that the prompt and controls stay reachable.
+Headless browser tests simulate the keyboard's bounds.
+
+## Archived C64 edition
+
+The rest of this guide applies to `#c64`.
+
 Touch devices use a four-way rocker and Enter push button photographed into
 its lower bezel. Tap a direction to change selection; hold to repeat, or drag
 to another direction. In documents the rocker scrolls. Enter opens the selected

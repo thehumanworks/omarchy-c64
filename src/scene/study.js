@@ -96,9 +96,13 @@ function aperture(w, h, scale) {
 }
 
 function frame(w, h, zoom) {
-  const scale = Math.min(w / (zoom ? 908 : 1010), h / (zoom ? 580 : 922));
-  const extra = Math.max(0, h / scale - (zoom ? 580 : 922));
-  const center = zoom ? h / 2 : h / 2 - 96 * scale;
+  // On a landscape phone frame the cabinet from its vents to its feet.
+  // This leaves more lines for the shell and keeps the physical controls.
+  const short = h < 480 && w > h * 1.25 && matchMedia('(pointer: coarse)').matches;
+  const extent = zoom ? 580 : short ? 794 : 922;
+  const scale = Math.min(w / (zoom ? 908 : 1010), h / extent);
+  const extra = Math.max(0, h / scale - extent);
+  const center = zoom ? h / 2 : h / 2 - (short ? 32 : 96) * scale;
   return { scale, extra, center, width: 882 * scale, height: (556 + extra) * scale };
 }
 export async function study(deps) {

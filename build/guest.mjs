@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import esbuild from 'esbuild';
+import { touchColors } from './touch-colors.mjs';
 
 const bytes = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url));
 const guest = (name) => bytes(`vendor/guest/${name}`);
@@ -9,7 +10,10 @@ const packed = (data) => gzipSync(data, { level: 9 }).toString('base64');
 export async function guestAssets() {
   const worker = await esbuild.build({
     entryPoints: [new URL('../src/runtime/vm-worker.js', import.meta.url).pathname],
-    define: { require: 'undefined', process: 'undefined' },
+    // An offline WebKit worker has an opaque origin and cannot create a
+    // nested blob worker. Prefer v86's own timer fallback on opaque origins.
+    banner: { js: 'const NestedWorker = location.origin === "null" ? undefined : self.Worker;' },
+    define: { require: 'undefined', process: 'undefined', Worker: 'NestedWorker' },
     external: ['node:*', 'crypto', 'fs', 'perf_hooks'],
     bundle: true,
     write: false,
@@ -17,6 +21,8 @@ export async function guestAssets() {
     target: 'es2022',
     format: 'iife',
   });
+  const themes = JSON.parse(guest('themes.json'));
+  for (const palette of Object.values(themes)) Object.assign(palette, touchColors(palette));
   return {
     worker: packed(worker.outputFiles[0].contents),
     wasm: packed(bytes('node_modules/v86/build/v86.wasm')),
@@ -25,7 +31,7 @@ export async function guestAssets() {
     root: guest('root.cpio.gz').toString('base64'),
     logo: `data:image/svg+xml;base64,${guest('logo.svg').toString('base64')}`,
     icon: `data:image/png;base64,${guest('icon.png').toString('base64')}`,
-    themes: JSON.parse(guest('themes.json')),
+    themes,
     licenses: [
       'vendor/guest/LICENSE',
       ...['v86', 'lucide', '@xterm/xterm', '@xterm/addon-fit', '@fontsource/jetbrains-mono'].map(

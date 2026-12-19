@@ -68,6 +68,21 @@ function shortcuts() {
     el('h2', '', 'Keyboard shortcuts'),
     el('p', '', 'Use Alt in place of Super when your browser or OS reserves a shortcut.'),
   );
+  const touch = el('div', 'touch-guide');
+  touch.append(
+    el('h2', '', 'Touch controls'),
+    el(
+      'p',
+      '',
+      'Tap the terminal or its keyboard button to type. Use the four arrows to reveal the cursor keys. Hold a direction to repeat it.',
+    ),
+    el(
+      'p',
+      '',
+      'Tap Ctrl, then a letter. Try Ctrl + L to clear the terminal. Ctrl+C stops a running command.',
+    ),
+  );
+  box.prepend(touch);
   const keys = [
     ['Space', 'Launcher'],
     ['1 – 5', 'Workspace'],

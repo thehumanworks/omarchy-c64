@@ -24,7 +24,17 @@ Report: `playwright-report/` (`--reporter=html`, never auto-opened).
 `desktop.spec.js` opens the default route, verifies guest-to-UI round trips
 and templates, checks the launcher and hardware, exercises touch rotation
 and the canvas fallback, and captures desk, phone and panorama screenshots.
-Its tests reject network requests. The C64 helpers use `#c64` so the original
+Its tests reject network requests.
+
+`startup.spec.js` renders two prefixes of the built HTML. It checks the first
+frame before graphics arrive, the portrait and landscape illustrations,
+stable logo placement and reduced motion. `mobile-desktop.spec.js` checks
+touch focus, launcher hit targets, terminal key sequences in Bash, finger
+scrolling, narrow window switching and text editing. It simulates changes to
+`visualViewport` and also resizes the layout viewport. These checks do not
+open a native iOS or Android keyboard.
+
+The C64 helpers use `#c64` so the original
 suites and goldens still exercise the archived interface. The diagnostic
 hook below belongs to that interface.
 

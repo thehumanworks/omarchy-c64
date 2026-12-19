@@ -134,30 +134,6 @@ body.ready #gl {
   }
 }
 
-/* boot loader */
-#loader {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #000;
-  z-index: 20;
-  color: #706deb;
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  transition: opacity 0.5s ease;
-}
-#loader b {
-  font-weight: 400;
-  animation: bl 1.05s steps(1) infinite;
-}
-@keyframes bl {
-  50% {
-    opacity: 0;
-  }
-}
-
 /* real links for machines and keyboards without a mouse */
 .sr {
   position: absolute;

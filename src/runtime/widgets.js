@@ -1,5 +1,12 @@
 import {
+  CornerDownLeft,
   Home,
+  Move,
+  ArrowDown,
+  ArrowRight,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  KeyboardOff,
   FolderCode,
   ArrowUp,
   FilePlus,
@@ -31,7 +38,14 @@ import {
 } from 'lucide';
 
 const icons = {
+  CornerDownLeft,
   Home,
+  Move,
+  ArrowDown,
+  ArrowRight,
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  KeyboardOff,
   FolderCode,
   ArrowUp,
   FilePlus,

@@ -8,7 +8,7 @@
       name="description"
       content="Omarchy: beautiful, fun and opinionated Linux by DHH. The malleable OS for the age of agents — try a miniature Linux desktop in a Commodore 1702."
     />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#070a1e" />
     <meta property="og:title" content="Omarchy — Beautiful, Fun &amp; Opinionated Linux by DHH" />
     <meta
       property="og:description"
@@ -22,8 +22,32 @@
     <style>
       /*{{CSS}}*/
     </style>
+    <noscript>
+      <style>
+        #loader {
+          display: none;
+        }
+        #fallback {
+          display: grid;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="Starting Omarchy">
+      <div class="boot-room" aria-hidden="true">
+        <div class="boot-tube">
+          <div class="boot-logo"></div>
+          <div class="boot-stripes"></div>
+          <div class="boot-caption">Starting up</div>
+        </div>
+        <picture>
+          <source media="(max-aspect-ratio: 1/1)" srcset="/*{{PORTRAIT}}*/" />
+          <img src="/*{{DESK}}*/" alt="" fetchpriority="high" />
+        </picture>
+        <div class="boot-power"></div>
+      </div>
+    </div>
     <canvas id="gl"></canvas>
     <div id="cursor" aria-hidden="true"></div>
     <div id="monitor-controls" hidden>
@@ -35,8 +59,6 @@
       </div>
       <button id="monitor-enter" type="button" aria-label="Enter"></button>
     </div>
-
-    <div id="loader">Starting Omarchy<b>&nbsp;&#9608;</b></div>
 
     <div id="fallback">
       <div>

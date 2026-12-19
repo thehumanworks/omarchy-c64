@@ -1,26 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { DIST, collectErrors } from './helpers/page.js';
+import { start, button } from './helpers/desktop.js';
 
-async function start(page) {
-  const errors = collectErrors(page);
-  const requests = [];
-  page.on('request', (r) => {
-    if (/^https?:/.test(r.url())) requests.push(r.url());
-  });
-  await page.goto(`file://${DIST}`);
-  await expect(page.locator('body')).toHaveClass(/study/);
-  return () => {
-    expect(errors).toEqual([]);
-    expect(requests).toEqual([]);
-  };
-}
 async function command(page, cmd) {
   await page.locator('.xterm-helper-textarea').focus();
   await page.keyboard.type(cmd);
   await page.keyboard.press('Enter');
-}
-function button(page, name) {
-  return page.getByRole('button', { name, exact: true });
 }
 
 test('Bash, real guest files and Omarchy theme templates share one live desktop', async ({
@@ -37,6 +21,8 @@ test('Bash, real guest files and Omarchy theme templates share one live desktop'
   await button(page, 'Save file').click();
   await expect(page.locator('.file-status')).toContainText('Saved');
   await page.keyboard.press('Alt+Enter');
+  await expect(page.locator('.terminal-keys')).toBeHidden();
+  await expect(page.locator('.xterm-helper-textarea')).toBeFocused();
   const terminal = page.locator('.xterm-rows');
   await expect(page.locator('.console')).toHaveAttribute('data-ready', 'true');
   await command(page, 'cat note.txt; echo "$BASH_VERSION" > version; uname -m');
@@ -69,6 +55,8 @@ test('Bash, real guest files and Omarchy theme templates share one live desktop'
 test('launcher, shortcuts, workspaces, zoom and physical controls', async ({ page }) => {
   const verify = await start(page);
   await button(page, 'Omarchy menu').click();
+  await expect(page.getByLabel('Search apps')).toBeFocused();
+  await expect(button(page, 'Close launcher')).toBeHidden();
   await page.getByLabel('Search apps').fill('manual');
   await page.keyboard.press('Enter');
   await expect(page.getByText('Welcome to Omarchy!').first()).toBeVisible();

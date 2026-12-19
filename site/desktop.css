@@ -54,7 +54,7 @@
   cursor: pointer;
 }
 .glass {
-  container-type: size;
+  container: screen / size;
   overflow: hidden;
   border-radius: 7% / 9%;
   background-position: center;
@@ -270,8 +270,12 @@ kbd {
   width: 2em;
   height: 2em;
 }
-.window header button:first-of-type {
-  margin-left: auto;
+.window-title {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .window header button:hover {
   color: var(--accent);
@@ -282,19 +286,21 @@ kbd {
   padding: 0.5em;
   overflow: hidden;
 }
+.terminal-host,
 .console .xterm {
   height: 100%;
 }
 .console .xterm textarea {
   outline: 0;
 }
-.console .xterm-viewport {
+.console .xterm .xterm-viewport {
+  background-color: var(--background);
   touch-action: pan-y;
 }
 .reading,
 .themes,
 .directory,
-.launcher > div {
+.launcher > .app-list {
   overflow: auto;
   touch-action: pan-y;
   overscroll-behavior: contain;
@@ -361,7 +367,7 @@ kbd {
   padding: 0.5em;
 }
 .themes,
-.launcher > div {
+.launcher > .app-list {
   padding: 0.5em;
 }
 .themes button,
@@ -399,7 +405,7 @@ kbd {
   max-height: 84%;
   overflow: hidden;
 }
-.launcher label {
+.launcher .search-line {
   display: flex;
   align-items: center;
   padding: 1em;
@@ -650,23 +656,21 @@ kbd {
 .launcher button {
   padding-block: 0.5em;
 }
-@media (pointer: coarse) {
-  .welcome .hint {
-    min-height: 40px;
-  }
-  .window header button,
-  .file-tools button,
-  .launcher button,
-  .themes button,
-  .file-view button {
-    min-height: 36px;
-  }
-  .bar button {
-    min-height: 3em;
-  }
-  .launcher input,
-  .file-tools input,
-  .file-view textarea {
-    font-size: 16px;
-  }
+
+.terminal-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.app-list {
+  position: relative;
+}
+.study .touch-only,
+.study .swap,
+.study .dismiss-keyboard,
+.touch-guide,
+.app-icon,
+.terminal-keys {
+  display: none;
 }

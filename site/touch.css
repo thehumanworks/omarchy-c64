@@ -1,0 +1,548 @@
+@media (pointer: coarse) {
+  /* Keep the terminal, desktop and primary scene on the original palette. */
+  .bar,
+  .launcher,
+  .window {
+    --accent: var(--touch_accent);
+  }
+  .study button.touch-only,
+  .glass[data-editing='files'] .dismiss-keyboard {
+    display: flex;
+  }
+  .welcome[inert] .hint {
+    visibility: hidden;
+  }
+  .shade {
+    -webkit-backdrop-filter: blur(5px);
+  }
+  .touch-guide {
+    display: block;
+  }
+  .welcome .hint {
+    min-height: 42px;
+  }
+  .bar button {
+    min-height: 100%;
+  }
+  .window {
+    min-height: 0;
+  }
+  .file-tools input,
+  .file-view textarea {
+    font-size: 16px;
+    user-select: text;
+  }
+  .files:has(.file-tools input) .file-status {
+    white-space: normal;
+  }
+  .file-view textarea {
+    padding: 0.8em;
+    line-height: 1.45;
+  }
+  .study .file-view textarea:focus-visible {
+    outline: none;
+  }
+  .window header,
+  .file-tools,
+  .file-status {
+    flex: none;
+  }
+  .file-tools input {
+    height: 38px;
+    border-radius: 3px;
+  }
+  .study button:active {
+    color: var(--accent);
+  }
+  .welcome .dock button:active {
+    color: white;
+    transform: translateY(1px);
+  }
+  .launcher .app-list small,
+  .launcher .app-list button > svg {
+    display: none;
+  }
+  .app-icon {
+    display: flex;
+  }
+  .study button {
+    touch-action: manipulation;
+  }
+  .study .window header button,
+  .study .file-tools button {
+    min-width: 42px;
+    height: 42px;
+  }
+  .window header {
+    gap: 0.3em;
+    padding: 0 0 0 0.85em;
+  }
+
+  .file-tools {
+    padding: 0 0.2em;
+  }
+  .file-tools button {
+    padding: 0.35em;
+  }
+  .reading,
+  .directory,
+  .themes,
+  .file-view {
+    font-size: clamp(14px, 1em, 20px);
+  }
+  .study :is(.themes, .directory, .file-view) :is(button, a) {
+    min-height: 44px;
+  }
+  .launcher {
+    width: min(91%, 490px);
+    max-height: 84%;
+    font-size: 15px;
+  }
+  .launcher .search-line {
+    gap: 10px;
+    padding: 0 4px 0 15px;
+    flex: none;
+    background: var(--lighter_background);
+  }
+  .launcher .search-line svg {
+    width: 18px;
+    height: 18px;
+  }
+  .launcher .search-line button {
+    padding: 0;
+    color: var(--accent);
+    padding-inline: 10px;
+    width: auto;
+    height: 48px;
+    flex: none;
+  }
+  .launcher input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    font-size: 16px;
+    caret-color: var(--accent);
+    user-select: text;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+  .launcher input::placeholder {
+    color: var(--bright_foreground);
+    opacity: 0.9;
+  }
+  .launcher .app-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+    align-content: start;
+    min-height: 0;
+    font-size: clamp(13px, 3.8cqw, 16px);
+  }
+  .app-list .no-results {
+    grid-column: 1/-1;
+    margin: 10px 0;
+  }
+  .launcher .app-list button {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 0;
+    height: clamp(48px, calc((84cqh - 82px) / 4), 86px);
+    gap: 7px;
+    background: color-mix(in srgb, var(--foreground) 5%, var(--background));
+    border: 1px solid color-mix(in srgb, var(--foreground) 9%, var(--background));
+    border-radius: 5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .launcher .app-list button:is(:active, :focus-visible),
+  .launcher:has(input:focus) .app-list .selected {
+    border-color: var(--accent);
+    background: var(--selection);
+  }
+  .app-icon svg {
+    width: 30px;
+    height: 30px;
+    filter: drop-shadow(1px 2px 0 #09092855);
+  }
+  .terminal-keys {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    background: var(--dark_background);
+    padding: 5px 4px;
+    gap: 5px;
+    border-top: 1px solid var(--selection);
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .key-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.08fr 1.35fr 1fr 1fr;
+    gap: 4px;
+    font:
+      700 clamp(11px, 3.55cqw, 14px) Jet,
+      monospace;
+  }
+  .directions {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .study .terminal-keys button {
+    height: 44px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+    border-radius: 6px;
+    background: var(--lighter_background);
+    box-shadow: inset 0 -3px 0 #0304142b;
+    touch-action: none;
+    font: inherit;
+  }
+  .terminal-keys svg {
+    width: 18px;
+    height: 18px;
+  }
+  .key-row button[aria-label='Ctrl+C'] {
+    color: var(--touch_red);
+  }
+  .key-row button:last-child,
+  .directions button {
+    color: var(--accent);
+  }
+  .study .key-row button:is([aria-expanded='true'], [aria-pressed='true'], .held) {
+    color: var(--background);
+    background: var(--accent);
+    box-shadow: inset 0 2px 2px #10132744;
+  }
+  .console,
+  .console .xterm .xterm-viewport {
+    touch-action: none;
+  }
+  .study .console .xterm-helper-textarea {
+    font-size: 16px !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 1px !important;
+    height: 1px !important;
+  }
+  .study .glass[data-editing] {
+    top: var(--visible-y) !important;
+    left: var(--visible-x) !important;
+    width: var(--visible-w) !important;
+    height: var(--visible-h) !important;
+    z-index: 8;
+    clip-path: none !important;
+    border-radius: 0;
+    background: var(--background);
+    background-image: none !important;
+    overflow: hidden;
+    transition: none;
+  }
+  .glass[data-editing]::after,
+  .glass[data-editing] + .hardware,
+  .glass[data-editing] .bar,
+  .glass[data-editing] .welcome,
+  .glass[data-editing='launcher'] .tiles,
+  .glass[data-editing='files'] .window:not([data-app='files']),
+  .glass[data-editing='terminal'] .window:not([data-app='terminal']) {
+    display: none;
+  }
+  .glass[data-editing] :is(.tiles, .shade) {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    padding: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass[data-editing] .launcher {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: none;
+  }
+  .glass[data-editing] .window {
+    border: none;
+    font-size: 14px;
+    min-height: 0;
+  }
+  .glass[data-editing] .app-list button {
+    flex-direction: row;
+    padding: 0 8px;
+    gap: 10px;
+    justify-content: flex-start;
+    height: clamp(44px, calc((100cqh - env(safe-area-inset-top) - 80px) / 4), 68px);
+  }
+  .glass[data-editing] .app-list svg {
+    width: 24px;
+    height: 24px;
+  }
+  .glass[data-editing] .console {
+    padding: 4px 7px;
+  }
+  .glass[data-editing] .terminal-keys {
+    padding-inline: 6px;
+  }
+}
+
+@media (pointer: coarse) {
+  @container screen (max-width:600px) {
+    /* Two full-size views sharing a tab bar on a narrow CRT. */
+    .tiles .window:not(.focused) {
+      display: none;
+    }
+    .study .window .swap:not([hidden]) {
+      display: block;
+      padding: 0 0.8em;
+      line-height: 1;
+      width: auto;
+      max-width: 40%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--accent);
+      border-left: 1px solid var(--muted);
+      border-right: 1px solid var(--muted);
+    }
+    .bar {
+      gap: 0;
+      font-size: clamp(12px, 3.9cqw, 16px);
+      height: clamp(38px, 8cqh, 48px);
+      padding: 1% 5% 0;
+    }
+    .bar .omenu {
+      margin-right: 0;
+    }
+    .bar button,
+    .bar .workspace {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+    }
+    .bar button:not(.workspace) {
+      flex: 1.18;
+    }
+    .bar time {
+      position: static;
+      margin: 0 2.5%;
+      font-size: 0.88em;
+      transform: none;
+    }
+    .bar time span {
+      display: none;
+    }
+    .tiles {
+      inset: max(44px, 9cqh) 4% 5%;
+    }
+    .brand p {
+      text-wrap: balance;
+    }
+    .welcome .hint {
+      font-size: clamp(12px, 3.45cqw, 16px);
+      bottom: 4%;
+      padding: 0.3em 0.65em;
+    }
+  }
+  @container screen (0.76 < aspect-ratio < 1.15) {
+    .welcome .dock {
+      top: 51%;
+      height: 31%;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.6cqh 0;
+    }
+    .dock button {
+      padding: 0;
+    }
+    .welcome .hint {
+      bottom: 3.4%;
+      min-height: 9cqh;
+    }
+  }
+  @container screen (max-width:337px) {
+    .bar time {
+      display: none;
+    }
+    .window header {
+      font-size: 12px;
+    }
+    .terminal-keys {
+      gap: 3px;
+      padding: 4px 3px;
+    }
+    .key-row {
+      gap: 3px;
+    }
+  }
+  @container screen (min-width:601px) {
+    .launcher .app-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .launcher {
+      width: min(90%, 550px);
+    }
+    .glass[data-editing] .app-list button {
+      justify-content: center;
+    }
+  }
+  @container screen (max-height:420px) {
+    .launcher .app-list button {
+      gap: 4px;
+    }
+    .app-icon svg {
+      width: 23px;
+      height: 23px;
+    }
+  }
+  @container screen (max-height:355px) and (aspect-ratio > 1.15) {
+    .bar {
+      height: 14cqh;
+      padding-top: 1%;
+      font-size: clamp(10px, 3.2cqw, 14px);
+    }
+    .tiles {
+      inset: 16% 4% 5%;
+    }
+    .brand {
+      top: 19%;
+    }
+    .brand p {
+      font-size: 2.6cqw;
+    }
+    .welcome .dock {
+      top: 57%;
+      gap: 1cqw;
+      font-size: 2.85cqw;
+    }
+    .dock button {
+      width: 16cqw;
+      gap: 0.22em;
+    }
+    .dock svg {
+      width: 7.8cqw;
+      height: 7.8cqw;
+    }
+    .welcome .hint {
+      bottom: 1%;
+      min-height: 15cqh;
+      font-size: 2.7cqw;
+    }
+    .launcher {
+      width: 91%;
+    }
+    .glass:not([data-editing]) .launcher .app-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 3px;
+      padding: 5px;
+      font-size: clamp(10px, 3cqw, 14px);
+    }
+    .glass:not([data-editing]) .launcher .app-list button {
+      height: clamp(43px, calc((84cqh - 62px) / 2), 78px);
+      padding: 0;
+    }
+    .launcher .search-line button,
+    .launcher input {
+      height: 42px;
+    }
+    .window header {
+      font-size: 12px;
+    }
+    .study .window header button {
+      height: 36px;
+    }
+  }
+  @container screen (max-height:248px) {
+    /* Keep the prompt in view on a very short CRT. The arrow toggle
+       exchanges rows in place until the wider keyboard view opens. */
+    .glass:not([data-editing]) .terminal-keys {
+      padding: 3px;
+      flex-direction: row;
+      gap: 3px;
+    }
+    .glass:not([data-editing]) .directions:not([hidden]) + .key-row {
+      display: flex;
+      flex: none;
+    }
+    .glass:not([data-editing]) .directions:not([hidden]) + .key-row button:not([aria-expanded]) {
+      display: none;
+    }
+    .glass:not([data-editing]) .key-row button[aria-expanded='true'] {
+      width: 38px;
+    }
+    .glass:not([data-editing]) .console {
+      padding: 2px 4px;
+    }
+    .launcher {
+      max-height: 92%;
+    }
+  }
+  @container screen (max-height:300px) {
+    .glass[data-editing] .window header {
+      display: none;
+    }
+    .glass[data-editing] .terminal-keys {
+      gap: 4px;
+      padding: 3px;
+    }
+    .key-row {
+      gap: 3px;
+      font-size: 12px;
+    }
+    .study .terminal-keys button {
+      height: 38px;
+    }
+    .glass[data-editing] .files:has(textarea) .file-status {
+      display: none;
+    }
+    .glass[data-editing] .app-list {
+      gap: 2px;
+      padding: 4px;
+    }
+    .glass[data-editing] .app-list button {
+      height: clamp(38px, calc((100cqh - 54px) / 2), 61px);
+      font-size: 13px;
+    }
+    .glass[data-editing] .app-list svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+  @container screen (max-height:300px) and (width < 500px) {
+    .glass[data-editing] .app-list button {
+      height: clamp(40px, calc((100cqh - env(safe-area-inset-top) - 64px) / 4), 56px);
+    }
+  }
+  @container screen (max-height:300px) and (min-width:500px) {
+    .glass[data-editing] .app-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .glass[data-editing] .app-list button {
+      justify-content: center;
+      padding: 0 3px;
+      gap: 5px;
+      font-size: clamp(11px, 2.1cqw, 14px);
+    }
+  }
+  @container screen (max-height:300px) and (min-width:530px) {
+    .glass[data-editing] .terminal-keys {
+      flex-direction: row-reverse;
+    }
+    .key-row {
+      flex: 1;
+    }
+    .key-row.directions {
+      flex: 1.05;
+    }
+  }
+  @container screen (max-height:130px) and (min-width:500px) {
+    .glass[data-editing] .search-line :is(button, input) {
+      height: 36px;
+    }
+    .glass[data-editing] .app-list {
+      padding: 2px;
+    }
+    .glass[data-editing] .app-list button {
+      height: clamp(33px, calc((100cqh - 44px) / 2), 38px);
+    }
+  }
+}

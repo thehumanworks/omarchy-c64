@@ -90,6 +90,11 @@ export function files(guest) {
   function create() {
     const field = el('input');
     field.placeholder = 'File name';
+    field.autocomplete = 'off';
+    field.autocapitalize = 'off';
+    field.spellcheck = false;
+    field.enterKeyHint = 'done';
+    field.setAttribute('autocorrect', 'off');
     field.setAttribute('aria-label', 'File name');
     function submit() {
       const name = field.value.trim();
@@ -111,13 +116,15 @@ export function files(guest) {
       field,
       button('Create file', 'Check', submit),
     );
-    field.focus();
+    field.focus({ preventScroll: true });
   }
   function edit(path) {
     return run(async () => {
       const text = await guest.request('read', path);
       const editor = el('textarea');
       editor.setAttribute('aria-label', path);
+      editor.autocapitalize = 'off';
+      editor.setAttribute('autocorrect', 'off');
       editor.spellcheck = false;
       editor.value = text;
       editor.readOnly = !path.startsWith('/root/') || text.includes('\0');
@@ -129,7 +136,11 @@ export function files(guest) {
       if (!editor.readOnly) {
         const save = button('Save file', 'Save', () => write(path, editor.value));
         save.append('Save');
-        tools.append(save);
+        const dismiss = button('Hide keyboard', 'KeyboardOff', () => editor.blur());
+        dismiss.className = 'dismiss-keyboard';
+        // Keep the editor in place through the click on touch screens.
+        dismiss.onpointerdown = (event) => event.preventDefault();
+        tools.append(dismiss, save);
         editor.oninput = () => {
           editor.dataset.dirty = 'true';
           notice.textContent = 'Unsaved changes';
