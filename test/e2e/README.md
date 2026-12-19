@@ -19,6 +19,15 @@ also means they do not care _how_ `dist/index.html` was produced.
 
 Report: `playwright-report/` (`--reporter=html`, never auto-opened).
 
+## Desktop coverage
+
+`desktop.spec.js` opens the default route, verifies guest-to-UI round trips
+and templates, checks the launcher and hardware, exercises touch rotation
+and the canvas fallback, and captures desk, phone and panorama screenshots.
+Its tests reject network requests. The C64 helpers use `#c64` so the original
+suites and goldens still exercise the archived interface. The diagnostic
+hook below belongs to that interface.
+
 ## Suites
 
 | file                       | what it proves                                                                                    |

@@ -6,6 +6,34 @@ There is no server or runtime content fetch. The file works from `file://`.
 Read this map before editing `src/`; [AGENTS.md](../AGENTS.md) is the workflow
 entry point, and [Debugging](DEBUGGING.md) maps symptoms to focused tests.
 
+## Desktop route
+
+`src/main.js` selects the desktop at startup and keeps the original BASIC
+composition in `classic()` for `#c64`. The detailed C64 tables below apply to
+that route. Both editions ship together. Only the desktop starts a worker.
+
+- `scene/study.js` projects two generated photographic plates onto a depth
+  mesh using a perspective camera. An off-axis view keeps the glass plane
+  registered to the DOM while objects in front of and behind it move.
+  The shader rotates dial faces and shades the bezel with the desktop accent.
+  The same placement function drives the canvas fallback in `static-study.js`.
+- `runtime/desktop.js` assembles the bar, launcher, windows and room controls.
+  Each workspace shows at most one terminal and one companion. A second tool
+  covers its predecessor until closed. Apps are singletons across workspaces.
+  `input/dials.js` maps pointer and keyboard input to the physical knobs.
+- `site/desktop.css` draws glass, scanlines, and responsive window layouts.
+  The desktop uses native DOM controls over the glass for keyboard access,
+  touch, text selection and reliable terminal rendering. `screen/sprites.js`
+  holds original pixel artwork. `runtime/widgets.js` owns accessible controls.
+- `runtime/apps.js` renders local app views and mixed-case documents exposed
+  through `content/index.js`. The same JSON still feeds the PETSCII normalizer.
+- `runtime/guest.js` owns the terminal and worker bridge. `runtime/files.js`
+  owns the Files app and its request protocol. `runtime/vm-worker.js` runs
+  v86 separately from the UI. See [the guest guide](../guest/README.md).
+- `build/guest.mjs` supplies all guest assets, typography and third-party
+  notices to the inliner. Only locally bundled code is loaded. Build output
+  is capped at 11 MiB including the entire PC.
+
 ## Contracts
 
 - **Composition:** `src/main.js` creates shared objects once and injects

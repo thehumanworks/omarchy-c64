@@ -1,7 +1,9 @@
 # Agent entry point
 
-Maintain this archived Commodore 64 edition of the Omarchy website: one
-self-contained HTML page, a WebGL Commodore 1702 monitor, and a BASIC-style UI.
+Maintain both editions of the Omarchy website in one self-contained HTML
+page. The default route runs the browser guest described in
+[Guest build and distribution](guest/README.md). The archived C64 interface
+runs at `#c64`. The mobile rocker and BASIC guides apply to that route.
 Preserve appearance, content, links and behavior unless the task changes them.
 The committed content is the site's snapshot; matching today's omarchy.org is
 not a requirement.

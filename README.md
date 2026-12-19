@@ -1,27 +1,60 @@
-# Omarchy C64
+# Omarchy on a Commodore 1702
 
-Omarchy's website reimagined as a Commodore 64, inside a Commodore 1702 monitor.
-A WebGL scene renders the monitor and CRT while a 40-column BASIC-style
-interface presents the menu, documents and typed commands.
+Open `dist/index.html` after building. The desktop appears while a small
+Omarchy 4.0.1 port boots on an emulated PC in a worker. Everything ships in
+one HTML file and runs offline, even from `file://`.
 
-**[Visit the live site](https://omarchy.thehuman.sh)** ·
-[Source on GitHub](https://github.com/thehumanworks/omarchy-c64)
+![Omarchy desktop inside the 1702](test/e2e/__screenshots__/desktop.spec.js/desk.png)
 
-![Omarchy C64 running inside its Commodore monitor](test/e2e/__screenshots__/visual.spec.js/desktop.png)
+Open **Terminal** and try these commands.
 
-The site uses plain HTML, CSS and ES modules. The build inlines JavaScript,
-styles and assets into one `dist/index.html`, which also works from `file://`.
-There is no framework or application server. Page copy lives in `content/`;
-the committed snapshots define this archived edition. Optional manual import
-tools remain available, but build, runtime, hooks and CI do not fetch content.
+```sh
+fastfetch
+omarchy theme list
+omarchy theme set gruvbox
+omarchy theme color accent
+echo "Hello from Bash" > hello.txt
+omarchy launch files
+```
 
-Physical keyboards support typed commands. On touch devices, a rocker and
-Enter button on the monitor's bezel handle navigation and scrolling. Commands
-and feedback stay on the CRT, with no mobile keyboard or floating badges.
+The theme change runs Omarchy's own headless installer and updates the
+desktop. Open `hello.txt` in Files, change it, save, then run `cat hello.txt`
+in the terminal. Your files live in the guest until you reload.
+
+Linux, Arch Linux 32 userland, Bash, fastfetch and a subset of Omarchy's CLI
+run in v86. The browser supplies the tiling compositor, bar, launcher and
+apps in place of Hyprland and Quickshell. The guest has no network,
+persistent storage or package manager. Install links to the full PC image.
+
+| Action               | Shortcut            |
+| -------------------- | ------------------- |
+| App launcher         | Alt + Space         |
+| Terminal             | Alt + Enter         |
+| Files                | Alt + E             |
+| Themes and wallpaper | Alt + T and Alt + B |
+| Switch workspace     | Alt + 1 through 5   |
+| Zoom the monitor     | Alt + F             |
+| Close focused window | Alt + W             |
+| All shortcuts        | Alt + K             |
+
+The Omarchy mark opens the launcher. You can also click the desk lamp,
+books, floppies and keyboard. Drag a dial or use its arrow keys. The power
+switch suspends the guest. Use **Links → C64 edition** or append `#c64` to
+visit the original BASIC interface with its documents and touch rocker.
+
+Based on [thehumanworks/omarchy-c64](https://github.com/thehumanworks/omarchy-c64)
+at `83c7a03`. The original deployment and archived content remain separate
+from the browser port. See [Guest build and distribution](guest/README.md)
+for the component list, licensing and release preparation.
 
 ## Develop
 
-From a clone of this repository, with [mise](https://mise.jdx.dev) available:
+For a quick build, use Node 22 or newer and run `npm ci && npm run build`.
+The prebuilt guest is in `vendor/guest/`. You do not need a Linux build host
+to work on the site. To run the browser checks, install Chromium with
+`npx playwright install chromium`.
+
+For the complete maintenance toolchain, with [mise](https://mise.jdx.dev) available:
 
 ```sh
 mise install
