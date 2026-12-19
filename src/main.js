@@ -40,7 +40,7 @@ import { browserLinks } from './runtime/links.js';
 import { desktop } from './runtime/desktop.js';
 
 if (location.hash === '#c64') await classic();
-else await desktop(window.__OM_RES__, window.omarchyBoot);
+else desktop(window.__OM_RES__, window.omarchyBoot, await window.omarchyStudy);
 
 async function classic() {
   const RES = window.__OM_RES__;
@@ -176,8 +176,6 @@ async function classic() {
   layout();
   boot.coldStart();
 
-  const loaderEl = document.getElementById('loader');
-  if (loaderEl) loaderEl.remove();
   document.body.classList.add('ready');
 
   createLoop({

@@ -12,17 +12,27 @@ entry point, and [Debugging](DEBUGGING.md) maps symptoms to focused tests.
 composition in `classic()` for `#c64`. The detailed C64 tables below apply to
 that route. Both editions ship together. Only the desktop starts a worker.
 
-- `site/boot.css` and the loader in `site/index.html` precede the application.
-  The wordmark and animated strip arrive first. A responsive picture fills in
-  the desk using the two original generated WebP illustrations in `site/boot/`.
-  The desktop reveals the study as soon as it is ready. Reduced motion
-  disables the animations and crossfade.
-- `scene/study.js` projects two generated photographic plates onto a depth
-  mesh using a perspective camera. An off-axis view keeps the glass plane
-  registered to the DOM while objects in front of and behind it move.
-  The shader rotates dial faces and shades the bezel with the desktop accent.
-  The same placement function drives the canvas fallback in `static-study.js`.
-- `runtime/desktop.js` assembles the bar, launcher, windows and room controls.
+- `site/index.html` runs `runtime/approach.js` in the first 240 KiB.
+  It creates the live bar, clock, launcher and dock on a single glass plane.
+  `runtime/launcher.js` handles search and keyboard shortcuts immediately.
+  Early app commands are replayed in order when the desktop binds. The
+  launcher keeps its input, focus and query throughout.
+- `scene/study-camera.js` projects the same camera onto the WebGL meshes
+  and native controls. World units match the 1702 texture. The glass lies
+  at Z = 0. At rest, looking around the room moves only objects off that plane.
+- `scene/study-flight.js` controls the approach. The camera eases toward the
+  desk while Linux boots. Only the shell's readiness signal or a gesture
+  starts the final movement, matching the current speed. A pointer press holds its
+  target in place. Releasing it or using the keyboard brings the camera
+  in quickly. Reduced motion goes directly to the seated position.
+- `scene/study.js` handles layout, parallax, lamp, power and dial state.
+  `study-mesh.js`, `study-props.js`, `study-renderer.js` and
+  `study-shaders.js` draw the room with WebGL2. The desk, wall, housing,
+  keyboard and individual props occupy different depths. On software GL,
+  unavailable WebGL2 or context loss, `layered-study.js` projects those
+  surfaces with CSS transforms and the Web Animations API.
+- `runtime/desktop.js` attaches the window manager, apps and guest to the
+  existing controls. `runtime/catalog.js` supplies labels and shortcuts.
   Each workspace shows at most one terminal and one companion. A second tool
   covers its predecessor until closed. Apps are singletons across workspaces.
   `input/dials.js` maps pointer and keyboard input to the physical knobs.
@@ -142,10 +152,15 @@ projection details.
 
 ## Build and maintenance tools
 
-`build/build.mjs` bundles `src/main.js` with esbuild, base64-encodes `assets/`
-into `window.__OM_RES__`, and replaces the boot artwork, `APP`, `RES`, `PC` and `CSS` markers in
-`site/index.html`. Missing markers fail the build. Build tests create their own
-temporary bundle; e2e tests use `dist/index.html` from `npm run build`.
+`build/build.mjs` bundles the initial view and `src/main.js` separately.
+It inlines styles, scripts and images at the markers in `site/index.html`.
+The first view uses small WebPs from `site/first/`. Each has a full-size
+counterpart with identical framing in `assets/`. Those arrive next, before
+the 1.25 MiB mark. The renderer updates the textures in place. Remaining
+assets travel with the application in `window.__OM_RES__`. The emulated PC
+image comes last. Missing markers or unmatched textures fail the build.
+Build tests create a temporary bundle. Browser tests use `dist/index.html`
+from `npm run build`.
 `npm run dev` watches `src/`, `content/`, `site/`, `assets/` on port 8000.
 
 `scripts/ci/` owns affected-check planning (`select.mjs`), stage execution

@@ -1,208 +1,22 @@
-import { touchMode, followKeyboard } from './viewport.js';
 import { Snd } from '../audio/sid.js';
-import { sprite } from '../screen/sprites.js';
-import { study } from '../scene/study.js';
+import { apps } from './catalog.js';
 import { dials } from '../input/dials.js';
 import { createGuest } from './guest.js';
 import { el, icon, button } from './widgets.js';
-import { appContent, apps, title } from './apps.js';
-
-function home(resources, open, launch) {
-  const welcome = el('main', 'welcome');
-  const hero = el('div', 'brand');
-  const logo = el('h1', '', 'Omarchy');
-  logo.style.maskImage = `url("${resources.logo}")`;
-  hero.append(logo, el('p', '', 'Beautiful, Fun & Opinionated Linux by DHH'));
-  const dock = el('nav', 'dock');
-  for (const id of ['terminal', 'manual', 'install', 'themes', 'links']) {
-    const label = apps[id][0];
-    const app = button(label, null, () => open(id));
-    app.innerHTML = sprite(id);
-    app.append(el('span', '', label));
-    dock.append(app);
-  }
-  const hint = button('App launcher', null, launch);
-  hint.className = 'hint';
-  if (touchMode()) hint.append(icon('LayoutGrid'), 'Open launcher');
-  else hint.append(el('kbd', '', 'Alt'), '+', el('kbd', '', 'Space'), 'Open launcher');
-  welcome.append(hero, dock, hint);
-  return welcome;
-}
-
-function launcher(glass, open) {
-  const layer = el('div', 'shade');
-  layer.setAttribute('role', 'dialog');
-  layer.setAttribute('aria-label', 'Launcher');
-  layer.tabIndex = -1;
-  const box = el('div', 'launcher');
-  const search = el('input');
-  search.placeholder = touchMode() ? 'Search' : 'Search apps…';
-  search.type = 'search';
-  search.enterKeyHint = 'go';
-  search.autocomplete = 'off';
-  search.autocapitalize = 'off';
-  search.spellcheck = false;
-  search.setAttribute('autocorrect', 'off');
-  search.setAttribute('aria-label', 'Search apps');
-  const field = el('div', 'search-line');
-  const cancel = button('Close launcher', null, close);
-  cancel.textContent = 'Cancel';
-  cancel.className = 'touch-only';
-  field.append(icon('Search'), search, cancel);
-  const results = el('div', 'app-list');
-  const empty = el('p', 'no-results', 'No apps found');
-  empty.hidden = true;
-  const buttons = Object.entries(apps).map(([id, [label, symbol, key]]) => {
-    const b = button(label, symbol, () => open(id));
-    const image = el('span', 'app-icon');
-    image.innerHTML = sprite(id);
-    b.append(image, label, el('small', '', `Alt + ${key}`));
-    return b;
-  });
-  results.append(...buttons, empty);
-  box.append(field, results);
-  layer.append(box);
-  glass.append(layer);
-  layer.hidden = true;
-  let index = 0;
-  function select(step) {
-    const visible = buttons.filter((b) => !b.hidden);
-    empty.hidden = visible.length > 0;
-    index = (index + step + visible.length) % visible.length || 0;
-    for (const b of buttons) b.classList.toggle('selected', b === visible[index]);
-    const selected = visible[index];
-    if (
-      selected &&
-      (selected.offsetTop < results.scrollTop ||
-        selected.offsetTop + selected.offsetHeight > results.scrollTop + results.clientHeight)
-    ) {
-      results.scrollTop = selected.offsetTop;
-    }
-  }
-  search.oninput = () => {
-    for (const b of buttons) b.hidden = !b.title.toLowerCase().includes(search.value.toLowerCase());
-    index = 0;
-    select(0);
-  };
-  layer.onkeydown = (e) => {
-    if (e.isComposing || e.target.closest('button')) return;
-    if (e.key === 'Enter') results.querySelector('.selected')?.click();
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      select(e.key === 'ArrowDown' ? 1 : -1);
-    }
-  };
-  function close() {
-    layer.hidden = true;
-    for (const node of glass.querySelectorAll('.bar,.tiles,.welcome')) node.inert = false;
-  }
-  function toggle() {
-    if (!layer.hidden) return close();
-    layer.hidden = false;
-    for (const node of glass.querySelectorAll('.bar,.tiles,.welcome')) node.inert = true;
-    search.value = '';
-    search.oninput();
-    if (touchMode()) layer.focus({ preventScroll: true });
-    else search.focus({ preventScroll: true });
-  }
-  layer.onclick = (e) => {
-    if (e.target === layer) close();
-  };
-  return { layer, close, toggle };
-}
-
-function clock() {
-  const node = el('time');
-  const weekday = el('span');
-  const hours = document.createTextNode('');
-  node.append(weekday, hours);
-  function update() {
-    const now = new Date();
-    weekday.textContent = `${now.toLocaleDateString('en-GB', { weekday: 'short' })} `;
-    hours.data = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    node.title = now.toLocaleDateString(undefined, { dateStyle: 'full' });
-  }
-  update();
-  setInterval(update, 1000);
-  return node;
-}
-
-function statusBar(ctx) {
-  const { bar, resources, launch, open, workspace, zoom, toggle } = ctx;
-  const menu = button('Omarchy menu', null, launch);
-  menu.className = 'omenu';
-  menu.style.maskImage = `url("${resources.icon}")`;
-  bar.append(menu);
-  const tabs = Array.from({ length: 5 }, (_, i) => {
-    const tab = button(`Workspace ${i + 1}`, null, () => workspace(i));
-    tab.textContent = i + 1;
-    tab.className = 'workspace';
-    bar.append(tab);
-    return tab;
-  });
-  const sound = button('Enable sound', 'VolumeX', () => {
-    Snd.init();
-    Snd.setVol(Snd.vol ? 0 : 0.45);
-    sound.replaceChildren(icon(Snd.vol ? 'Volume2' : 'VolumeX'));
-    sound.title = Snd.vol ? 'Mute sound' : 'Enable sound';
-    sound.setAttribute('aria-label', sound.title);
-    Snd.key();
-  });
-  Snd.setVol(0);
-  bar.append(
-    clock(),
-    button('Keyboard shortcuts', 'Keyboard', () => open('shortcuts')),
-    sound,
-    zoom,
-    button('Power', 'Power', toggle),
-  );
-  return tabs;
-}
-
-function keyboard(ctx) {
-  const actions = Object.fromEntries(
-    Object.entries(apps).map(([id, [, , key]]) => [key.toLowerCase(), () => ctx.open(id)]),
-  );
-  Object.assign(actions, { ' ': ctx.launch, w: ctx.close, b: ctx.wallpaper, f: ctx.zoom });
-  for (let i = 0; i < 5; i++) actions[i + 1] = () => ctx.workspace(i);
-  window.addEventListener(
-    'keydown',
-    (e) => {
-      if (!ctx.on()) {
-        ctx.toggle();
-        e.preventDefault();
-        return;
-      }
-      if (e.key === 'Escape' && ctx.escape()) {
-        e.preventDefault();
-        return;
-      }
-      if (!e.altKey && !e.metaKey) return;
-      const action =
-        actions[e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.key.toLowerCase()];
-      if (!action) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (!e.repeat) action();
-    },
-    true,
-  );
-}
+import { appContent, title } from './apps.js';
 
 function desktops(ctx) {
-  const { glass, resources, bar, guest, zoom, toggle, wallpaper } = ctx;
+  const { glass, welcome, tabs, guest } = ctx;
   const spaces = Array.from({ length: 5 }, () => []);
   let current = 0;
   let active = null;
-  const launcherUI = launcher(glass, open);
+  const { launcherUI } = ctx;
   const launch = () => {
     launcherUI.toggle();
     if (launcherUI.layer.hidden) focus(active);
   };
-  const welcome = home(resources, open, launch);
   const tiles = el('div', 'tiles');
-  glass.append(welcome, tiles);
-  const tabs = statusBar({ bar, resources, launch, open, workspace, zoom, toggle });
+  glass.append(tiles);
   function workspace(index) {
     current = index;
     launcherUI.close();
@@ -301,37 +115,30 @@ function desktops(ctx) {
     close();
     return true;
   }
-  keyboard({
-    launch,
-    open,
-    close,
-    escape,
-    workspace,
-    wallpaper,
-    zoom: () => zoom.click(),
-    toggle,
-    on: ctx.on,
-  });
-  workspace(0);
-  return { open, launch };
+  paint();
+  return { open, launch, workspace, escape, close };
 }
 
-export async function desktop(resources, boot) {
+export function desktop(resources, boot, view) {
   document.head.append(el('style', '', resources.styles));
-  const glass = el('div', 'glass');
-  const hardware = el('div', 'hardware');
-  const bar = el('div', 'bar');
-  document.body.append(glass, hardware);
-  followKeyboard(glass);
-  const scene = await study({ canvas: document.querySelector('#gl'), glass, hardware, resources });
+  const { glass, hardware, zoom, scene, sound } = view;
   let powered = true;
   let enlarged = false;
-  const zoom = button('Zoom monitor', 'Maximize', () => {
+  function changeZoom() {
     enlarged = scene.zoom();
     zoom.replaceChildren(icon(enlarged ? 'Minimize' : 'Maximize'));
     zoom.title = enlarged ? 'Show room' : 'Zoom monitor';
     zoom.setAttribute('aria-label', zoom.title);
-  });
+  }
+  function changeSound() {
+    Snd.init();
+    Snd.setVol(Snd.vol ? 0 : 0.45);
+    sound.replaceChildren(icon(Snd.vol ? 'Volume2' : 'VolumeX'));
+    sound.title = Snd.vol ? 'Mute sound' : 'Enable sound';
+    sound.setAttribute('aria-label', sound.title);
+    Snd.key();
+  }
+  Snd.setVol(0);
   const guest = createGuest(boot, (name) => {
     if (name !== ctx.theme && Object.hasOwn(resources.themes, name)) setTheme(name, false);
   });
@@ -344,11 +151,7 @@ export async function desktop(resources, boot) {
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
   portrait.addEventListener('change', paintWallpaper);
   function paintWallpaper() {
-    const images = [
-      portrait.matches ? resources.portrait : resources.fuji,
-      resources.forest,
-      resources.mesa,
-    ];
+    const images = [portrait.matches ? view.portrait : view.fuji, resources.forest, resources.mesa];
     glass.style.backgroundImage = `url("${images[art]}")`;
   }
   function wallpaper() {
@@ -383,8 +186,7 @@ export async function desktop(resources, boot) {
   }
   document.addEventListener('visibilitychange', () => guest.pause(!powered || document.hidden));
   const ctx = {
-    glass,
-    bar,
+    ...view,
     resources,
     guest,
     zoom,
@@ -394,31 +196,11 @@ export async function desktop(resources, boot) {
     on: () => powered,
   };
   setTheme('tokyo-night', false);
-  glass.append(bar);
   dials({ hardware, glass, scene, toggle });
-  const { open, launch } = desktops(ctx);
-  function prop(name, label, action) {
-    const target = button(label, null, () => {
-      if (powered || name === 'lamp') action();
-      else toggle();
-    });
-    target.className = `prop ${name}-prop`;
-    hardware.append(target);
-  }
-  prop('book', 'Read the manual', () => open('manual'));
-  prop('disk', 'Get Omarchy', () => open('install'));
-  prop('lamp', 'Switch desk lamp', () => glass.classList.toggle('night', !scene.lamp()));
-  prop('key', 'Start terminal', () => open('terminal'));
+  const actions = desktops(ctx);
+  const { open, launch } = actions;
   glass.addEventListener('click', () => Snd.key());
   document.querySelector('link[rel=icon]').href = resources.icon;
-  document.body.classList.add('ready', 'study');
-  const loader = document.getElementById('loader');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const reveal = loader.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 390,
-      easing: 'ease-out',
-    });
-    await reveal.finished.catch(() => {});
-  }
-  loader.remove();
+  view.bind({ ...actions, on: ctx.on, zoom: changeZoom, toggle, sound: changeSound, wallpaper });
+  scene.connect(guest.ready);
 }

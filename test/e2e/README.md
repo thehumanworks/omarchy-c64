@@ -23,12 +23,20 @@ Report: `playwright-report/` (`--reporter=html`, never auto-opened).
 
 `desktop.spec.js` opens the default route, verifies guest-to-UI round trips
 and templates, checks the launcher and hardware, exercises touch rotation
-and the canvas fallback, and captures desk, phone and panorama screenshots.
-Its tests reject network requests.
+and the compositor fallback, and captures WebGL desk, phone and panorama
+screenshots. Its tests reject network requests. The WebGL screenshots use
+`exerciseWebGL` to run the GPU code on SwiftShader. The default desktop
+uses composited layers on software adapters.
 
-`startup.spec.js` renders two prefixes of the built HTML. It checks the first
-frame before graphics arrive, the portrait and landscape illustrations,
-stable logo placement and reduced motion. `mobile-desktop.spec.js` checks
+`startup.spec.js` feeds the HTML parser successive chunks of the built
+page. It pauses the browser's camera animations to check the wide portrait
+and landscape frames and the path to the desktop. It checks that an early
+tap survives, a search keeps focus and the original glass stays in place
+through texture updates, reduced motion and context loss. The unit tests
+in `test/unit/scene/study-camera.test.js` check projection and motion
+independently of the frame rate.
+
+`mobile-desktop.spec.js` checks
 touch focus, launcher hit targets, terminal key sequences in Bash, finger
 scrolling, narrow window switching and text editing. It simulates changes to
 `visualViewport` and also resizes the layout viewport. These checks do not

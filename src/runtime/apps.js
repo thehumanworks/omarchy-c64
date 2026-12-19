@@ -1,17 +1,8 @@
+import { apps } from './catalog.js';
 import { files } from './files.js';
 import { documents, menu } from '../content/index.js';
 import { el, button, icon, link } from './widgets.js';
 
-export const apps = {
-  terminal: ['Terminal', 'Terminal', 'Enter'],
-  files: ['Files', 'Folder', 'E'],
-  manual: ['Manual', 'BookOpen', 'M'],
-  install: ['Install', 'Download', 'I'],
-  themes: ['Themes', 'Palette', 'T'],
-  links: ['Links', 'Globe', 'L'],
-  shortcuts: ['Shortcuts', 'Keyboard', 'K'],
-  about: ['About', 'Info', 'A'],
-};
 export const title = (name) => name.replaceAll('-', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 const external = (key) => menu.find((item) => item.label === key).url;
 

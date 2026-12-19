@@ -61,12 +61,17 @@ export function createGuest(boot, onTheme) {
   term.onResize(({ cols, rows }) => send(`size ${rows} ${cols}\n`));
   term.onData((text) => send(keys.transform(text), 0));
   term.writeln('Booting Arch Linux 32 …');
+  let signal;
+  const ready = new Promise((resolve) => {
+    signal = resolve;
+  });
   let started = false;
   let control = () => {};
   let timeout;
   function fail() {
     clearTimeout(timeout);
     if (started || pane.dataset.ready === 'false') return;
+    signal();
     pane.dataset.ready = 'false';
     term.writeln('Guest unavailable. Reload in a WebAssembly-enabled browser.');
   }
@@ -76,6 +81,7 @@ export function createGuest(boot, onTheme) {
     if (data.output) term.write(data.output);
     if (data.record === 'shell') {
       started = true;
+      signal();
       clearTimeout(timeout);
       pane.dataset.ready = 'true';
     }
@@ -90,6 +96,7 @@ export function createGuest(boot, onTheme) {
     .catch(fail);
   return {
     pane: body,
+    ready,
     async request(...args) {
       // A slow download should not use up the file service's response timer.
       if (!(await machine)) throw new Error('Guest unavailable. Reload the page to try again.');

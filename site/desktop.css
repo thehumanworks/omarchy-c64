@@ -1,6 +1,23 @@
-.study #gl {
+.study-rig {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.study .study-rig {
+  visibility: visible;
+}
+.study-rig .glass,
+.study-rig .hardware button {
+  pointer-events: auto;
+}
+.approaching .study-rig {
+  will-change: transform;
+}
+.approaching .glass {
   transition: none;
 }
+
 .study {
   color: white;
   font:
@@ -533,10 +550,10 @@ kbd {
   height: 83px;
 }
 .hardware .lamp-prop {
-  left: -865px;
-  top: calc(-620px - var(--rise));
-  width: 290px;
-  height: 265px;
+  left: -951px;
+  top: -658px;
+  width: 439px;
+  height: 358px;
 }
 .hardware .key-prop {
   left: -630px;
@@ -673,4 +690,24 @@ kbd {
 .app-icon,
 .terminal-keys {
   display: none;
+}
+
+.studio-layers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.studio-layers div {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background-repeat: no-repeat;
+}
+.studio-layers > div {
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.studio-layers.unlit > div {
+  filter: brightness(0.31) saturate(0.8);
 }

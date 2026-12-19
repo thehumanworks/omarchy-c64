@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
-import { guestAssets, terminalStyles } from './guest.mjs';
+import { fontFace, guestAssets, terminalStyles } from './guest.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => path.join(root, ...p);
@@ -24,8 +24,7 @@ const MIME = {
 };
 
 /** Every file in assets/ as base64: images become data URLs, the rest raw. */
-function readAssets() {
-  const dir = at('assets');
+function readAssets(dir = at('assets')) {
   const out = {};
   for (const name of fs.readdirSync(dir).sort()) {
     const ext = path.extname(name);
@@ -36,11 +35,12 @@ function readAssets() {
   return out;
 }
 
-async function bundle() {
+async function bundle(entry = 'main.js', globalName) {
   const result = await esbuild.build({
-    entryPoints: [at('src', 'main.js')],
+    entryPoints: [at('src', entry)],
     bundle: true,
-    format: 'esm',
+    format: globalName ? 'iife' : 'esm',
+    globalName,
     target: 'es2022',
     minify: true,
     write: false,
@@ -59,25 +59,39 @@ export function inline(html, token, value) {
 }
 
 export async function build(outFile) {
-  const [app, guest] = await Promise.all([bundle(), guestAssets()]);
+  const [app, view, guest] = await Promise.all([
+    bundle(),
+    bundle('runtime/approach.js', 'FirstView'),
+    guestAssets(),
+  ]);
   const { bios, wasm, kernel, worker, root: disk, ...ui } = guest;
   let html = read(at('site', 'index.html'));
-  // The logo and indicator can paint before the browser even reaches the
-  // illustration. Fonts, xterm and desktop styles arrive with the desktop.
-  const boot = inline(read(at('site', 'boot.css')), 'LOGO', ui.logo);
-  html = inline(html, 'CSS', [read(at('site', 'styles.css')), boot].join('\n'));
-  for (const key of ['desk', 'portrait']) {
-    const bytes = fs.readFileSync(at('site', 'boot', `${key}.webp`));
-    html = inline(html, key.toUpperCase(), `data:image/webp;base64,${bytes.toString('base64')}`);
+  // The first script paints the real desktop and starts the camera before
+  // the terminal, C64 renderer and Linux image arrive. The small textures
+  // and their full-resolution counterparts have identical coordinates.
+  const styles = ['desktop.css', 'touch.css'].map((name) => read(at('site', name))).join('\n');
+  const critical = await esbuild.transform(styles, { loader: 'css', minify: true });
+  html = inline(
+    html,
+    'CSS',
+    [read(at('site', 'styles.css')), fontFace(700), critical.code].join('\n'),
+  );
+  html = inline(html, 'VIEW', view);
+  const assets = readAssets();
+  const small = readAssets(at('site', 'first'));
+  const detail = {};
+  for (const key of Object.keys(small)) {
+    if (!assets[key]) throw new Error(`Missing full-size texture for ${key}`);
+    detail[key] = assets[key];
+    delete assets[key];
   }
-  ui.styles = [
-    terminalStyles(),
-    read(at('site', 'desktop.css')),
-    read(at('site', 'touch.css')),
-  ].join('\n');
-  html = inline(html, 'RES', JSON.stringify({ ...readAssets(), ...ui }).replaceAll('<', '\\u003c'));
+  const first = { ...small, logo: ui.logo, icon: ui.icon, colors: ui.themes['tokyo-night'] };
+  html = inline(html, 'PLATES', JSON.stringify(first));
+  html = inline(html, 'DETAIL', JSON.stringify(detail));
+  ui.styles = terminalStyles();
+  html = inline(html, 'RES', JSON.stringify({ ...assets, ...ui }).replaceAll('<', '\\u003c'));
   html = inline(html, 'APP', app);
-  // The async module can paint the room before the last 8 MiB reach the parser.
+  // Bind the full desktop before the last 8 MiB reach the parser.
   html = inline(html, 'PC', JSON.stringify({ bios, wasm, kernel, worker, root: disk }));
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html);

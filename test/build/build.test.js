@@ -21,9 +21,10 @@ test('every template marker was filled in', () => {
   assert.ok(!html.includes('/*{{'), 'an unreplaced marker is left in the output');
 });
 
-test('the canvas and loader remain, without floating badges or input fields', () => {
+test('the canvas starts without a loader, floating badges or input fields', () => {
   assert.ok(html.includes('id="gl"'));
-  assert.ok(html.includes('id="loader"'));
+  assert.ok(!html.includes('id="loader"'));
+  assert.doesNotMatch(html, /boot-caption|boot-room|Starting Omarchy/);
   assert.ok(!html.includes('id="hint"'));
   assert.ok(!html.includes('id="command"'));
   assert.ok(!/<(?:input|textarea)\b/.test(html));
@@ -52,19 +53,31 @@ test('the assets are inlined as base64', () => {
 
 test('the stylesheet was inlined, not linked', () => {
   assert.ok(!html.includes('#hint.on'), 'a floating badge style remains');
-  assert.ok(html.includes('body.ready #gl'), 'the reveal rule is missing');
+  assert.ok(html.includes('body.classic.ready #gl'), 'the C64 reveal rule is missing');
   assert.ok(!html.includes('<link rel="stylesheet"'));
 });
 
-test('the first frame is independent of fonts, artwork, JavaScript and the guest', () => {
-  const early = html.slice(0, html.indexOf('<picture>'));
-  assert.ok(Buffer.byteLength(early) < 16 * 1024, 'show the boot signal in the first 16 KiB');
-  assert.match(early, /class="boot-logo"/);
-  assert.match(early, /class="boot-caption"/);
-  assert.doesNotMatch(early, /@font-face|<script/);
-  const painted = html.slice(0, html.indexOf('<script id="om-res">'));
-  assert.ok(Buffer.byteLength(painted) < 240 * 1024, 'draw the full room within 240 KiB');
-  assert.equal(painted.match(/data:image\/webp;base64,/g).length, 2);
+test('the real controls, font and complete room precede the app and PC', () => {
+  const start = html.indexOf('<script id="om-view">');
+  const detail = html.indexOf('<script id="om-detail">');
+  const app = html.indexOf('<script id="om-res">');
+  assert.ok(start > 0 && start < detail && detail < app);
+  const early = html.slice(0, detail);
+  assert.ok(Buffer.byteLength(early) < 240 * 1024, 'start the camera within 240 KiB');
+  assert.ok(
+    Buffer.byteLength(html.slice(0, app)) < 1.25 * 1024 * 1024,
+    'sharpen before the app arrives',
+  );
+  assert.match(early, /FirstView.approach\(/);
+  assert.match(early, /App launcher/);
+  assert.match(early, /data:font\/woff2;base64,/);
+  const textures = ['studio', 'alcove', 'cabinet', 'keyboard', 'left', 'right', 'fuji', 'portrait'];
+  for (const section of [early, html.slice(detail, app)]) {
+    for (const name of textures)
+      assert.ok(section.includes(`"${name}":"data:image/webp;base64,`), name);
+    assert.equal(section.match(/data:image\/webp;base64,/g).length, textures.length);
+  }
+  assert.doesNotMatch(early, /mountGuest|window\.__OM_RES__|Three.js Authors/);
 });
 
 const resources = JSON.parse(html.match(/window\.__OM_RES__ = (.*?);\s*<\/script>/s)[1]);
@@ -91,7 +104,7 @@ test('the PC runs from the inlined worker, firmware, kernel and root filesystem'
   assert.ok(!html.includes('three-src'));
   assert.doesNotMatch(html, /<script[^>]+\bsrc=/i);
   const pc = JSON.parse(html.match(/window\.mountGuest\((\{.*?\})\);/s)[1]);
-  assert.ok(html.indexOf('id="om-pc"') < 3 * 1024 * 1024, 'keep first paint below 3 MiB');
+  assert.ok(html.indexOf('id="om-pc"') < 3 * 1024 * 1024, 'bind the full desktop within 3 MiB');
   const binary = (key) => Buffer.from(resources[key] || pc[key], 'base64');
   assert.equal(binary('kernel').toString('ascii', 514, 518), 'HdrS');
   assert.equal(gunzipSync(binary('bios')).length, 131072);

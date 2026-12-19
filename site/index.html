@@ -24,9 +24,6 @@
     </style>
     <noscript>
       <style>
-        #loader {
-          display: none;
-        }
         #fallback {
           display: grid;
         }
@@ -34,21 +31,15 @@
     </noscript>
   </head>
   <body>
-    <div id="loader" role="status" aria-label="Starting Omarchy">
-      <div class="boot-room" aria-hidden="true">
-        <div class="boot-tube">
-          <div class="boot-logo"></div>
-          <div class="boot-stripes"></div>
-          <div class="boot-caption">Starting up</div>
-        </div>
-        <picture>
-          <source media="(max-aspect-ratio: 1/1)" srcset="/*{{PORTRAIT}}*/" />
-          <img src="/*{{DESK}}*/" alt="" fetchpriority="high" />
-        </picture>
-        <div class="boot-power"></div>
-      </div>
-    </div>
     <canvas id="gl"></canvas>
+    <script id="om-view">
+      if (location.hash === '#c64') document.body.classList.add('classic');
+      else {
+        /*{{VIEW}}*/
+        window.omarchyStudy = FirstView.approach(/*{{PLATES}}*/);
+        window.omarchyStudy.catch(() => document.body.classList.add('failed'));
+      }
+    </script>
     <div id="cursor" aria-hidden="true"></div>
     <div id="monitor-controls" hidden>
       <div id="monitor-nav" role="group" aria-label="Monitor navigation">
@@ -112,6 +103,12 @@
       </nav>
     </div>
 
+    <script id="om-detail">
+      if (window.omarchyStudy) {
+        window.omarchyStudy = window.omarchyStudy.then((view) => view.refine(/*{{DETAIL}}*/));
+        window.omarchyStudy.catch(() => document.body.classList.add('failed'));
+      }
+    </script>
     <script id="om-res">
       window.omarchyBoot = new Promise((resolve) => {
         window.mountGuest = resolve;

@@ -9,7 +9,7 @@ body {
   padding: 0;
   height: 100%;
   overflow: hidden;
-  background: #000;
+  background: #090405;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
   touch-action: none;
@@ -25,10 +25,12 @@ body {
   height: 100%;
   display: block;
   background: #000;
+}
+body.classic #gl {
   opacity: 0;
   transition: opacity 0.8s ease;
 }
-body.ready #gl {
+body.classic.ready #gl {
   opacity: 1;
 }
 
@@ -160,7 +162,7 @@ body.ready #gl {
 body.failed #fallback {
   display: grid;
 }
-body.failed #loader {
+body.failed .study-rig {
   display: none;
 }
 #fallback h1 {

@@ -1,8 +1,11 @@
 # Omarchy on a Commodore 1702
 
-Open `dist/index.html` after building. The desktop appears while a small
-Omarchy 4.0.1 port boots on an emulated PC in a worker. Everything ships in
-one HTML file and runs offline, even from `file://`.
+Open `dist/index.html` after building. The camera moves from across the
+room to the Commodore 1702 as a small Omarchy 4.0.1 port boots in a worker.
+The screen is live from the first frame. Tap or press a key to move in
+quickly. With reduced motion enabled, you start at the desk.
+
+Everything ships in one HTML file and runs offline, even from `file://`.
 
 ![Omarchy desktop inside the 1702](test/e2e/__screenshots__/desktop.spec.js/desk.png)
 

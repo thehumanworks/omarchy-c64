@@ -42,15 +42,13 @@ export async function guestAssets() {
       .join('\n\n'),
   };
 }
-export function terminalStyles() {
-  return (
-    [500, 700]
-      .map((weight) => {
-        const font = bytes(
-          `node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-${weight}-normal.woff2`,
-        );
-        return `@font-face{font-family:Jet; font-weight:${weight};src:url(data:font/woff2;base64,${font.toString('base64')})}`;
-      })
-      .join('\n') + bytes('node_modules/@xterm/xterm/css/xterm.css')
+export function fontFace(weight) {
+  const font = bytes(
+    `node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-${weight}-normal.woff2`,
   );
+  return `@font-face{font-family:Jet; font-weight:${weight};src:url(data:font/woff2;base64,${font.toString('base64')})}`;
+}
+
+export function terminalStyles() {
+  return fontFace(500) + bytes('node_modules/@xterm/xterm/css/xterm.css');
 }

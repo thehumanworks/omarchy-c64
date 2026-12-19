@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { start, button } from './helpers/desktop.js';
+import { start, button, exerciseWebGL } from './helpers/desktop.js';
 
 async function command(page, cmd) {
   await page.locator('.xterm-helper-textarea').focus();
@@ -88,7 +88,11 @@ for (const [name, width, height] of [
 ]) {
   test(`Omarchy desktop at ${name} size`, async ({ page }) => {
     await page.setViewportSize({ width, height });
+    await exerciseWebGL(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     const verify = await start(page);
+    await expect(page.locator('#gl')).toBeVisible();
+    await expect(page.locator('.studio-layers')).toHaveCount(0);
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       mask: [page.locator('.bar time')],
