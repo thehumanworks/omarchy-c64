@@ -1,0 +1,39 @@
+#!/usr/bin/busybox sh
+# A small file service on COM2. Commands are data, never sourced. Only plain
+# files in the ephemeral home directory are editable. Cap replies before
+# encoding to keep the interactive terminal responsive.
+exec 2>/dev/null
+umask 077
+while read -r action arg extra data; do
+  case "$action" in
+    theme) omarchy-theme-set "$arg" </dev/null >/dev/null ;;
+    size) stty -F /dev/ttyS0 rows "$arg" cols "$extra" ;;
+    list|read|write|new)
+      path=$(printf %s "$extra" | base64 -d)
+      path=$(realpath "$path") || path=
+      status=error
+      value=
+      case "$path" in
+        /root|/root/*|/usr/share/omarchy|/usr/share/omarchy/*)
+          if [ "$action" = list ] && [ -d "$path" ]; then
+            value=$(cd "$path" && /usr/bin/find . -maxdepth 1 -mindepth 1 -printf '%y%f\0' | head -c 8192 | base64 -w 0)
+            status=ok
+          elif [ "$action" = read ] && [ -f "$path" ] && [ "$(stat -c %s "$path")" -le 8192 ]; then
+            value=$(base64 -w 0 <"$path") && status=ok
+          elif [ "${path#/root/}" != "$path" ]; then
+            if [ "$action" = new ] && [ ! -e "$path" ]; then
+              (set -C; : >"$path") && status=ok
+            elif [ "$action" = write ] && [ -f "$path" ] && [ "${#data}" -le 10924 ]; then
+              temp=$(mktemp)
+              if printf %s "$data" | base64 -d >"$temp"; then
+                cat "$temp" >"$path" && status=ok
+              fi
+              rm -f "$temp"
+            fi
+          fi
+          ;;
+      esac
+      printf 'file %s %s %s\n' "$arg" "$status" "$value" >/dev/ttyS1
+      ;;
+  esac
+done

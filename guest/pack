@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Run from a work directory containing unpack/ (Arch package contents) and upstream/.
+set -euo pipefail
+umask 022
+here=$(cd "$(dirname "$0")" && pwd)
+out=$here/../vendor/guest
+root=$(mktemp -d ./root.XXXXXX)
+trap 'rm -rf "$root"' EXIT
+cp -a "$here/overlay/." "$root/"
+o=$root/usr/share/omarchy
+mkdir -p "$root"/{dev,sys,proc,tmp,etc,usr/{bin,lib,share/terminfo/x},root/{.config/omarchy/{themes,hooks},.local/state/omarchy/current}} "$o"/{default,themes}
+ln -s usr/bin "$root/bin"
+ln -s usr/lib "$root/lib"
+echo 'root:x:0:0:root:/root:/bin/bash' > "$root/etc/passwd"
+echo 'root:x:0:' > "$root/etc/group"
+cp unpack/usr/lib/os-release unpack/etc/arch-release "$root/etc/"
+mkdir -p "$root/usr/share/licenses"
+cp -r unpack/usr/share/licenses/{ncurses,filesystem,fastfetch,yyjson,gcc-libs} "$root/usr/share/licenses/"
+cp -L unpack/usr/bin/{busybox,bash,sed,find,fastfetch} "$root/usr/bin/"
+cp -L unpack/usr/lib/{libgcc_s.so.1,libyyjson.so.0,libc.so.6,libm.so.6,libattr.so.1,ld-linux.so.2,libncursesw.so.6,libreadline.so.8} "$root/usr/lib/"
+cp -L unpack/usr/share/terminfo/x/xterm-256color "$root/usr/share/terminfo/x/"
+cp -r upstream/default/{bash,bashrc,hypr} "$o/default/"
+cp -r upstream/config/{hypr,omarchy} "$root/root/.config/"
+cp upstream/{logo.txt,icon.txt,LICENSE} "$o/"
+cp upstream/bin/{omarchy,omarchy-{cmd-present,cmd-missing,hook,theme-{list,current,color,dir,osc,set-templates,refresh}}} "$o/bin/"
+mkdir -p "$o/libexec" "$o/default/themed"
+cp upstream/bin/omarchy-theme-set "$o/libexec/"
+cp upstream/default/themed/{ghostty.conf,hyprland.lua,alacritty.toml}.tpl "$o/default/themed/"
+echo '4.0.1-browser' >"$o/version"
+(dest=$PWD/$o; cd upstream; cp --parents themes/*/colors.toml "$dest/")
+cp -r "$o/themes/tokyo-night" "$root/root/.local/state/omarchy/current/theme"
+chmod -R u=rwX,go=rX "$root"
+chmod 700 "$root/root"
+chmod 1777 "$root/tmp"
+echo tokyo-night >"$root/root/.local/state/omarchy/current/theme.name"
+(cd "$root"; find . -print0 | LC_ALL=C sort -z | xargs -0 touch -h -d @0
+ find . -print0 | LC_ALL=C sort -z | cpio --null --reproducible --owner=0:0 -o -H newc | gzip -n9 > "$out/root.cpio.gz")
+# Give the compositor the same palette as the CLI without a second hand-edited list.
+python3 - "$out" <<'PY'
+import glob,json,pathlib,sys,tomllib
+themes = {p.parent.name:tomllib.loads(p.read_text()) for p in map(pathlib.Path,sorted(glob.glob('upstream/themes/*/colors.toml')))}
+(pathlib.Path(sys.argv[1])/'themes.json').write_text(json.dumps(themes,sort_keys=True))
+PY

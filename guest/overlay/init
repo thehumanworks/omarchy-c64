@@ -1,0 +1,20 @@
+#!/usr/bin/busybox sh
+export PATH=/usr/share/omarchy/bin:/usr/bin
+/usr/bin/busybox --install -s /usr/bin
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts
+mount -t devpts devpts /dev/pts
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+ln -s /proc/self/fd /dev/fd
+hostname omarchy
+export HOME=/root TERM=xterm-256color USER=root SHELL=/bin/bash EDITOR=vi
+export OMARCHY_PATH=/usr/share/omarchy
+cd /root
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+stty rows 20 cols "${termcols:-72}"
+# COM2 is a separate, line-oriented channel. Never evaluate host input as shell.
+stty -F /dev/ttyS1 raw -echo
+/usr/desktop-bridge </dev/ttyS1 &
+echo ready >/dev/ttyS1
+while true; do setsid sh -c 'exec bash -i </dev/ttyS0 >/dev/ttyS0 2>&1'; done

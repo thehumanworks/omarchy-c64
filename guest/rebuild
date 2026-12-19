@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Rebuild the vendored browser guest outside the working tree. Cache the input
+# packages in the caller's directory for subsequent builds and offline reuse.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+out=$here/../vendor/guest
+commit=13f18b2cb7286fb54f87daf571a031aa6af3d8f0
+mkdir -p pkgs
+download() {
+  if [[ ! -e $1 ]]; then
+    curl --retry 3 -fLsS "$2" -o "$1.part"
+    mv "$1.part" "$1"
+  fi
+}
+while read -r hash file; do
+  case $file in
+    linux.tar.xz) download "$file" https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.12.33.tar.xz ;;
+    seabios.bin) download "$file" https://raw.githubusercontent.com/copy/v86/3d290f2/bios/seabios.bin ;;
+    pkgs/*)
+      repo=core
+      case $file in pkgs/busybox-*|pkgs/fastfetch-*|pkgs/yyjson-*) repo=extra ;; esac
+      download "$file" "https://mirror.archlinux32.org/i686/$repo/${file#pkgs/}"
+      ;;
+  esac
+done <"$here/SHA256SUMS"
+sha256sum -c "$here/SHA256SUMS"
+
+if [[ ! -d upstream ]]; then
+  git clone --depth 1 --branch v4.0.1 https://github.com/omacom/omarchy.git upstream
+fi
+[[ $(git -C upstream rev-parse HEAD) == "$commit" ]]
+[[ -z $(git -C upstream status --porcelain) ]]
+
+work=$(mktemp -d ./build.XXXXXX)
+trap 'rm -rf "$work"' EXIT
+ln -s ../upstream "$work/upstream"
+mkdir "$work/unpack"
+while read -r hash file; do
+  if [[ $file == pkgs/* ]]; then tar -xf "$file" -C "$work/unpack"; fi
+done <"$here/SHA256SUMS"
+(cd "$work" && "$here/pack")
+cp upstream/{LICENSE,logo.svg,icon.png} seabios.bin "$out/"
+if [[ ${1:-} != --userspace ]]; then
+  tar -xf linux.tar.xz -C "$work"
+  (cd "$work/linux-6.12.33" && "$here/kernel")
+  cp "$work/linux-6.12.33/arch/x86/boot/bzImage" "$out/"
+fi

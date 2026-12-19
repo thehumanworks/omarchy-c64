@@ -1,0 +1,21 @@
+{
+  "logo": {
+    "type": "file",
+    "source": "~/.config/omarchy/branding/about.txt",
+    "color": { "1": "green" },
+    "padding": { "right": 2 },
+  },
+  "display": { "separator": "  " },
+  "modules": [
+    "title",
+    "separator",
+    { "type": "command", "key": "Omarchy", "text": "omarchy-version" },
+    "os",
+    "kernel",
+    "uptime",
+    { "type": "memory", "format": "{used}" },
+    "shell",
+    { "type": "command", "key": "Theme", "text": "omarchy-theme-current" },
+    { "type": "colors", "block": { "width": 2 } },
+  ],
+}

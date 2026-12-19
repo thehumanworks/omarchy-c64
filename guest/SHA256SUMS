@@ -1,0 +1,14 @@
+8ff7830c5fe703e912eb0fc5ba2c090ff07b891898ad0737c56c7816706c7a1c  pkgs/bash-5.3.9-1.1-i686.pkg.tar.zst
+df52437a7d27c3b453ed5421cb266b075138b3d80e8d7798c8e1ee47c4256fc3  pkgs/busybox-1.36.1-2.0-i686.pkg.tar.zst
+5dd36fb2f8f7c4c36297b1c8569ebbf0617e1afbbf3cfcc0fc9133d4660fd4e2  pkgs/findutils-4.11.0-1.0-i686.pkg.tar.zst
+41ca4bfd1f2c1efef2a6d2ad8cd9473715faa12299189d1d373486ebf0e5b345  pkgs/glibc-2.44+r95+ga19add984c22-1.0-i686.pkg.tar.zst
+1686625a67555a8d97ade9adfcf8eb59eeeba73cddd4143a3c1562d97f073965  pkgs/ncurses-6.4_20230520-3.0-i686.pkg.tar.zst
+7a8d51cf4b31230ae54272cac315ebb51071d74beb561e397fd0d80be9b730a9  pkgs/readline-8.3.003-1.0-i686.pkg.tar.zst
+0ad25ab39a9a181fb77b79dfd7948dfad33dcd53c1deb7b90c8950e933cbc68e  pkgs/sed-4.10-2.0-i686.pkg.tar.zst
+11b9cd74f9dbd2ce40f94397c0c3e49a605dab6c68e2f6f8763060ddffc8962a  pkgs/attr-2.6.0-1.0-i686.pkg.tar.zst
+c0a575630f2603a20bb0641f8df8f955e46c9d7ac1fae8b54b21316e6b52a254  linux.tar.xz
+73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98  seabios.bin
+704e0809cc193717ad50ae2ffe42e6681f95e6867b0a7abde0855f6f79784e50  pkgs/filesystem-2025.10.12-1.0-any.pkg.tar.zst
+4f9cb5bf0adfbf05a79f812e66ae670a3882d5253e2e6c02ec7ba4a087b684c7  pkgs/fastfetch-2.72.0-1.0-i686.pkg.tar.zst
+480a94a14a5548e908423629bd01302ac629f842a8258c4aa11f37087e4f9440  pkgs/libgcc-15.2.1+r604+g0b99615a8aef-1.1-i686.pkg.tar.zst
+080c7edcff188e3c915bf6e2cdfa3f3a83661c50eba4d0ed8644d26d1944ab56  pkgs/yyjson-0.13.0-1.0-i686.pkg.tar.zst

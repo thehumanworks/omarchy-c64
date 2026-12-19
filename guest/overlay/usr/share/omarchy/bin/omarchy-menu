@@ -1,0 +1,3 @@
+#!/bin/bash
+# omarchy:summary=Open the Omarchy app launcher
+echo launcher >/dev/ttyS1

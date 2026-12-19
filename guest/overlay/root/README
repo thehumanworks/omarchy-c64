@@ -1,0 +1,25 @@
+Omarchy on the 1702
+
+This is a tiny offline port running locally in your browser.
+The Linux kernel, Arch Linux 32 tools, Bash, Omarchy CLI,
+themes and hooks run in a virtual machine. The browser
+draws the desktop in place of Hyprland. No package manager,
+network or persistent disk. Reloading resets your files.
+
+Try these commands
+
+omarchy theme list
+omarchy theme bg next
+omarchy launch manual
+fastfetch
+omarchy theme set gruvbox
+omarchy theme color accent
+cat ~/.config/hypr/hyprland.lua
+ls $OMARCHY_PATH
+vi hello.txt
+
+Alt+Space opens the desktop menu. Esc closes menus.
+
+Alt+E opens Files. Edit a note there, then use cat to
+read it here. You can also browse the actual Omarchy
+scripts in /usr/share/omarchy/bin.

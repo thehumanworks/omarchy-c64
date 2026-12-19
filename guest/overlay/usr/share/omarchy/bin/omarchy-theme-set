@@ -1,0 +1,13 @@
+#!/bin/bash
+# omarchy:summary=Apply an Omarchy theme to the CRT desktop
+# omarchy:args=<theme-name>
+# omarchy:examples=omarchy theme set "Tokyo Night"
+
+# Use upstream's headless install path to stage and render the theme. Our two
+# serial ports take the place of the session bus and the desktop app restarts.
+OMARCHY_THEME_HEADLESS=1 OMARCHY_THEME_SKIP_BACKGROUND=1 \
+  "$OMARCHY_PATH/libexec/omarchy-theme-set" "$@" || exit 1
+current="$HOME/.local/state/omarchy/current"
+name=$(cat "$current/theme.name")
+echo "theme $name" >/dev/ttyS1
+omarchy-hook theme-set "$name"
