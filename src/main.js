@@ -37,164 +37,170 @@ import { createLoop } from './runtime/loop.js';
 import { installFavicon } from './runtime/favicon.js';
 import { installTestHook } from './runtime/test-hook.js';
 import { browserLinks } from './runtime/links.js';
+import { desktop } from './runtime/desktop.js';
 
-const RES = window.__OM_RES__;
-const rom = Uint8Array.from(atob(RES.chargen), (c) => c.charCodeAt(0));
+if (location.hash === '#c64') await classic();
+else await desktop(window.__OM_RES__, window.omarchyBoot);
 
-/* ---------------------------------------------------------------- screen */
-const buffer = new TextBuffer(40, 25);
-const painter = new Painter(buffer, rom);
-const machine = createMachine();
-machine.logo = makeLogo(2);
-let controls = null;
-const repaint = () => {
-  repaintPage(buffer, machine, content);
-};
+async function classic() {
+  const RES = window.__OM_RES__;
+  const rom = Uint8Array.from(atob(RES.chargen), (c) => c.charCodeAt(0));
 
-/* --------------------------------------------------------------- 3d scene */
-const canvas = document.getElementById('gl');
-const { renderer, scene, camera, rig, blit } = createRenderer(canvas);
-const texMonitor = await loadTexture(renderer, RES.monitor);
-const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
-const texNavigation = touch ? await loadTexture(renderer, RES['monitor-navigation']) : null;
-document.body.classList.toggle('touch', touch);
+  /* ---------------------------------------------------------------- screen */
+  const buffer = new TextBuffer(40, 25);
+  const painter = new Painter(buffer, rom);
+  const machine = createMachine();
+  machine.logo = makeLogo(2);
+  let controls = null;
+  const repaint = () => {
+    repaintPage(buffer, machine, content);
+  };
 
-const tube = createCrt(painter);
-const {
-  monitor,
-  power: ledPower,
-  powerMat,
-} = createMonitor(solveCase(MON.w, MON.h), texMonitor, texNavigation);
-rig.add(tube.screenMesh, tube.tubeBack, monitor, ledPower);
+  /* --------------------------------------------------------------- 3d scene */
+  const canvas = document.getElementById('gl');
+  const { renderer, scene, camera, rig, blit } = createRenderer(canvas);
+  const texMonitor = await loadTexture(renderer, RES.monitor);
+  const touch = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  const texNavigation = touch ? await loadTexture(renderer, RES['monitor-navigation']) : null;
+  document.body.classList.toggle('touch', touch);
 
-const wall = createWall();
-scene.add(wall);
-const post = createPost(renderer, blit);
+  const tube = createCrt(painter);
+  const {
+    monitor,
+    power: ledPower,
+    powerMat,
+  } = createMonitor(solveCase(MON.w, MON.h), texMonitor, texNavigation);
+  rig.add(tube.screenMesh, tube.tubeBack, monitor, ledPower);
 
-/* ---------------------------------------------------------------- machine */
-const nav = createNavigator({ buffer, machine, content, snd: Snd, repaint, links: browserLinks });
-const boot = createBoot({ buffer, machine, content, snd: Snd, repaint, crt: tube.crt });
-const togglePower = createPower({ machine, snd: Snd, boot, crt: tube.crt });
+  const wall = createWall();
+  scene.add(wall);
+  const post = createPost(renderer, blit);
 
-const run = (cmd) =>
-  exec(cmd, {
+  /* ---------------------------------------------------------------- machine */
+  const nav = createNavigator({ buffer, machine, content, snd: Snd, repaint, links: browserLinks });
+  const boot = createBoot({ buffer, machine, content, snd: Snd, repaint, crt: tube.crt });
+  const togglePower = createPower({ machine, snd: Snd, boot, crt: tube.crt });
+
+  const run = (cmd) =>
+    exec(cmd, {
+      buffer,
+      machine,
+      content,
+      snd: Snd,
+      coldStart: () => boot.coldStart(),
+      startMaze: () => startMaze(buffer, machine, content, Snd),
+      launch: (i) => nav.launch(i),
+      openLink: (url, label) => nav.openLink(url, label),
+    });
+
+  /* ----------------------------------------------------------------- layout */
+  const { layout, view } = createLayout({
+    navigation: touch,
+    renderer,
+    camera,
+    rig,
+    tube,
+    post,
+    monitor,
+    ledPower,
+    painter,
     buffer,
     machine,
     content,
+    repaint,
+    relayoutDoc: () => nav.relayoutDoc(),
+  });
+
+  /* ------------------------------------------------------------ interaction */
+  const setHint = createHint(canvas);
+  createCursor({ canvas, el: document.getElementById('cursor') });
+
+  function wake() {
+    Snd.init();
+    if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume();
+    document.body.classList.add('interacted');
+  }
+
+  const pointer = createPointer({
+    navigation: touch,
+    canvas,
+    camera,
+    monitor,
+    screenMesh: tube.screenMesh,
+    crt: tube.crt,
+    buffer,
+    painter,
+    machine,
+    content,
     snd: Snd,
-    coldStart: () => boot.coldStart(),
-    startMaze: () => startMaze(buffer, machine, content, Snd),
-    launch: (i) => nav.launch(i),
-    openLink: (url, label) => nav.openLink(url, label),
-  });
-
-/* ----------------------------------------------------------------- layout */
-const { layout, view } = createLayout({
-  navigation: touch,
-  renderer,
-  camera,
-  rig,
-  tube,
-  post,
-  monitor,
-  ledPower,
-  painter,
-  buffer,
-  machine,
-  content,
-  repaint,
-  relayoutDoc: () => nav.relayoutDoc(),
-});
-
-/* ------------------------------------------------------------ interaction */
-const setHint = createHint(canvas);
-createCursor({ canvas, el: document.getElementById('cursor') });
-
-function wake() {
-  Snd.init();
-  if (Snd.ctx && Snd.ctx.state === 'suspended') Snd.ctx.resume();
-  document.body.classList.add('interacted');
-}
-
-const pointer = createPointer({
-  navigation: touch,
-  canvas,
-  camera,
-  monitor,
-  screenMesh: tube.screenMesh,
-  crt: tube.crt,
-  buffer,
-  painter,
-  machine,
-  content,
-  snd: Snd,
-  nav,
-  boot,
-  run,
-  repaint,
-  setHint,
-  togglePower,
-  wake,
-});
-
-const { mouse } = pointer;
-
-const keys = createKeyboard({
-  machine,
-  content,
-  snd: Snd,
-  nav,
-  boot,
-  run,
-  wake,
-  togglePower,
-  buffer,
-});
-
-if (touch) {
-  const root = document.getElementById('monitor-controls');
-  root.hidden = false;
-  controls = createMonitorControls({
-    root,
-    keys,
+    nav,
+    boot,
+    run,
+    repaint,
+    setHint,
+    togglePower,
     wake,
-    bounds: () => controlBounds({ camera, rig, canvas, view }),
   });
+
+  const { mouse } = pointer;
+
+  const keys = createKeyboard({
+    machine,
+    content,
+    snd: Snd,
+    nav,
+    boot,
+    run,
+    wake,
+    togglePower,
+    buffer,
+  });
+
+  if (touch) {
+    const root = document.getElementById('monitor-controls');
+    root.hidden = false;
+    controls = createMonitorControls({
+      root,
+      keys,
+      wake,
+      bounds: () => controlBounds({ camera, rig, canvas, view }),
+    });
+  }
+  pointer.attach({
+    scroll: createScroll({ canvas, cellAt: pointer.cellAt, buffer, machine, snd: Snd }),
+  });
+
+  installTestHook({ buffer, machine, boot });
+
+  /* ----------------------------------------------------------------- runtime */
+  layout();
+  boot.coldStart();
+
+  const loaderEl = document.getElementById('loader');
+  if (loaderEl) loaderEl.remove();
+  document.body.classList.add('ready');
+
+  createLoop({
+    scene,
+    camera,
+    rig,
+    blit,
+    post,
+    tube,
+    monitor,
+    wall,
+    powerMat,
+    painter,
+    buffer,
+    machine,
+    content,
+    boot,
+    repaint,
+    view,
+    mouse,
+    syncLayout: layout,
+    syncInput: () => controls?.sync(),
+  }).start();
+
+  installFavicon();
 }
-pointer.attach({
-  scroll: createScroll({ canvas, cellAt: pointer.cellAt, buffer, machine, snd: Snd }),
-});
-
-installTestHook({ buffer, machine, boot });
-
-/* ----------------------------------------------------------------- runtime */
-layout();
-boot.coldStart();
-
-const loaderEl = document.getElementById('loader');
-if (loaderEl) loaderEl.remove();
-document.body.classList.add('ready');
-
-createLoop({
-  scene,
-  camera,
-  rig,
-  blit,
-  post,
-  tube,
-  monitor,
-  wall,
-  powerMat,
-  painter,
-  buffer,
-  machine,
-  content,
-  boot,
-  repaint,
-  view,
-  mouse,
-  syncLayout: layout,
-  syncInput: () => controls?.sync(),
-}).start();
-
-installFavicon();

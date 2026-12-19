@@ -9,7 +9,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /** The built, self-contained page. `npm run build`. */
 export const DIST = path.resolve(HERE, '..', '..', '..', 'dist', 'index.html');
-export const DIST_URL = `file://${DIST}`;
+export const DIST_URL = `file://${DIST}#c64`;
 
 /** How long the CRT takes to warm up and the intro dolly to settle, in ms. */
 const SETTLE_MS = 4000;

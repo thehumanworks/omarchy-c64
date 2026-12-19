@@ -66,3 +66,6 @@ export const strings = deep(stringsJson);
 
 /** First-party pages, keyed by the menu label that opens them. */
 export const pages = Object.fromEntries(PAGE_FILES.map((p) => [p.key, normalisePage(p)]));
+
+// The higher resolution desktop can retain the author's original casing.
+export const documents = Object.fromEntries(PAGE_FILES.map((page) => [page.key, page]));

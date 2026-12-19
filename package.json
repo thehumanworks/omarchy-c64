@@ -2,7 +2,7 @@
   "name": "omarchy-website",
   "version": "1.0.0",
   "private": true,
-  "description": "omarchy.org rebooted as a Commodore 64: a single-page WebGL site",
+  "description": "Omarchy in a browser PC with a WebGL Commodore 1702 and the classic C64 website",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -31,15 +31,20 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "@playwright/test": "1.63.0",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
     "esbuild": "0.28.2",
     "eslint": "10.10.0",
     "eslint-plugin-import-x": "4.17.1",
     "globals": "17.12.0",
+    "lucide": "1.94.0",
     "parse5": "8.0.1",
     "pixelmatch": "7.2.0",
     "pngjs": "7.0.0",
     "prettier": "3.9.6",
+    "v86": "0.5.494",
     "wrangler": "4.129.0"
   }
 }
