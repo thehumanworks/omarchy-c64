@@ -1,8 +1,10 @@
-default_provider = "op"
+default_provider = "doppler"
 
-[providers.op]
-type = "1password"
+[providers.doppler]
+type = "doppler"
+project = "vault"
+config = "prd"
 
 [secrets]
-CLOUDFLARE_API_TOKEN= { provider = "op", value = "op://vault/cloudflare/token" }
-CLOUDFLARE_ACCOUNT_ID= { provider = "op", value = "op://vault/cloudflare/account_id" }
+CLOUDFLARE_API_TOKEN = { value = "CLOUDFLARE_API_TOKEN" }
+CLOUDFLARE_ACCOUNT_ID = { value = "CLOUDFLARE_ACCOUNT_ID" }
