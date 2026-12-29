@@ -1,10 +1,10 @@
-default_provider = "doppler"
+root = true
+if_missing = "error"
 
-[providers.doppler]
-type = "doppler"
-project = "vault"
-config = "prd"
+[providers.op]
+type = "1password"
+vault = "Vault"
 
 [secrets]
-CLOUDFLARE_API_TOKEN = { value = "CLOUDFLARE_API_TOKEN" }
-CLOUDFLARE_ACCOUNT_ID = { value = "CLOUDFLARE_ACCOUNT_ID" }
+CLOUDFLARE_API_TOKEN = { provider = "op", value = "Omarchy Pages/credential" }
+CLOUDFLARE_ACCOUNT_ID = { provider = "op", value = "Omarchy Pages/account" }
