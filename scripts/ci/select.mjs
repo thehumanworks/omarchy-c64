@@ -7,7 +7,7 @@ export function fullPlan(reason = 'Shared or unknown input changed') {
 }
 
 const docs =
-  /^(?:docs\/.*\.md|(?:README|CONTRIBUTING|AGENTS|CLAUDE)\.md|test\/e2e\/README\.md|vendor\/README\.md)$/;
+  /^(?:docs\/.*\.md|(?:README|CONTRIBUTING|AGENTS)\.md|test\/e2e\/README\.md|vendor\/README\.md)$/;
 const sync =
   /^(?:scripts\/sync\/.*\.mjs|scripts\/sync-content\.mjs)$|^test\/(?:fixtures|unit)\/sync\//;
 export const CURSOR_SUITES = [

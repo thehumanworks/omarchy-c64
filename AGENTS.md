@@ -44,6 +44,7 @@ Then read the files you will touch in full. Use these task-specific guides:
 - Keep credentials out of files and output. Existing credential-dependent
   commands use `fnox run -- <command>`; see Deployment for ownership details.
 
-`CLAUDE.md` points here. Keep shared policy here and in the linked owners,
-not in parallel agent-specific copies. There are no repository-local skills;
-the focused guides above contain the reusable maintenance recipes.
+This is the only agent instruction file. Keep shared policy here and in the
+linked owners; do not add agent-specific copies such as `CLAUDE.md`. There are
+no repository-local skills; the focused guides above contain the reusable
+maintenance recipes.

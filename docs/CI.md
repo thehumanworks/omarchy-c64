@@ -32,14 +32,14 @@ union below; any full input overrides the union.
 These checks validate the committed snapshot and local fixtures. They do not
 compare content with external websites or import new copy.
 
-| Changed inputs                                                                    | Unit suite | Build invariants and bundle | Browser suites                                                                |
-| --------------------------------------------------------------------------------- | ---------- | --------------------------- | ----------------------------------------------------------------------------- |
-| Markdown under `docs/`, root README/CONTRIBUTING/AGENTS/CLAUDE, e2e/vendor README | No         | No                          | None                                                                          |
-| Manual import scripts, fixtures and unit tests/helpers                            | All        | No                          | None                                                                          |
-| Other `test/unit/**/*.test.js`                                                    | All        | No                          | None                                                                          |
-| Direct `test/e2e/*.spec.js`                                                       | No         | Yes                         | Changed specs                                                                 |
-| `src/input/cursor.js`                                                             | All        | Yes                         | boot, fallback, cursor, pointer, touch, monitor-controls, orientation, visual |
-| Everything else                                                                   | All        | Yes                         | All                                                                           |
+| Changed inputs                                                             | Unit suite | Build invariants and bundle | Browser suites                                                                |
+| -------------------------------------------------------------------------- | ---------- | --------------------------- | ----------------------------------------------------------------------------- |
+| Markdown under `docs/`, root README/CONTRIBUTING/AGENTS, e2e/vendor README | No         | No                          | None                                                                          |
+| Manual import scripts, fixtures and unit tests/helpers                     | All        | No                          | None                                                                          |
+| Other `test/unit/**/*.test.js`                                             | All        | No                          | None                                                                          |
+| Direct `test/e2e/*.spec.js`                                                | No         | Yes                         | Changed specs                                                                 |
+| `src/input/cursor.js`                                                      | All        | Yes                         | boot, fallback, cursor, pointer, touch, monitor-controls, orientation, visual |
+| Everything else                                                            | All        | Yes                         | All                                                                           |
 
 The cursor is the only narrow runtime mapping. It imports no modules and owns
 the sprite and canvas cursor style; main wires it up. Coverage includes its

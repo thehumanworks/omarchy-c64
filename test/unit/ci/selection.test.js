@@ -54,7 +54,7 @@ test('full coverage uses four shards, narrow selections use only the needed runn
 });
 
 test('docs-only changes keep lint and format without unit, build or browser work', () => {
-  const plan = selectChecks(['docs/DEVELOPMENT.md', 'CONTRIBUTING.md', 'AGENTS.md', 'CLAUDE.md']);
+  const plan = selectChecks(['docs/DEVELOPMENT.md', 'CONTRIBUTING.md', 'AGENTS.md']);
   assert.equal(plan.mode, 'affected');
   assert.deepEqual(commandsFor(plan), [
     ['run', 'lint'],
