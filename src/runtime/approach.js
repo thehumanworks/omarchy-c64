@@ -1,3 +1,4 @@
+import { verticalScreen } from '../scene/study-camera.js';
 import { sprite } from '../screen/sprites.js';
 import { study } from '../scene/study.js';
 import { touchMode, followKeyboard } from './viewport.js';
@@ -74,6 +75,7 @@ function controls(glass, hardware, scene) {
     pending.push([name, id]);
   }
   const open = (id) => {
+    scene.train.back();
     launcherUI.close();
     send('open', id);
   };
@@ -117,11 +119,11 @@ function controls(glass, hardware, scene) {
 export async function approach(resources) {
   const canvas = document.querySelector('#gl');
   const rig = el('div', 'study-rig');
-  const glass = el('div', 'glass');
+  const glass = el('div', 'glass coast');
   const hardware = el('div', 'hardware');
   const bar = el('div', 'bar');
   let art = resources;
-  const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+  const portrait = matchMedia(verticalScreen);
   function paint() {
     glass.style.backgroundImage = `url("${portrait.matches ? art.portrait : art.fuji}")`;
   }

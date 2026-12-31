@@ -1,4 +1,5 @@
 import { props, propsMesh } from './study-props.js';
+import { horizon, seascape } from './horizon.js';
 import { eye } from './study-camera.js';
 
 // The calibration photograph was taken at the final camera position.
@@ -6,31 +7,31 @@ import { eye } from './study-camera.js';
 // the room. This lets the desk meet the wall without a seam in the grain.
 export function roomSize(layout) {
   const { portrait, w, h, scale, floor } = layout;
-  const width = portrait ? Math.max(2270, (2.63 * w) / scale) : Math.max(4030, (2.22 * w) / scale);
-  const height = portrait ? Math.max(3520, (h / scale) * 2.16) : Math.max(1980, (h / scale) * 2.03);
-  const anchor = portrait ? 0.742 : 0.7;
-  const front = portrait ? 0.926 : 0.908;
+  const width = portrait ? Math.max(2200, (2.26 * w) / scale) : Math.max(3600, (2.51 * w) / scale);
+  const height = portrait ? Math.max(3520, (h / scale) * 2.16) : Math.max(1920, (h / scale) * 2.06);
+  const anchor = portrait ? 0.71 : 0.719;
+  const front = portrait ? 0.86 : 0.892;
   const edge = eye * (1 - floor / (floor + (front - anchor) * height));
-  return { width, height, anchor, edge };
+  return { width, height, anchor, edge, origin: portrait ? 0.456 : 0.412 };
 }
 
 // Edge of the 1038 × 836 case atlas. Each row describes a tapered
 // horizontal section. Keep the badge, grille and top vents full-size
 // when a portrait display needs a taller housing.
 const shell = [
-  [7, 56, 979, -105],
-  [9, 48, 987, -94],
-  [15, 41, 994, -69],
-  [25, 31, 1006, -19],
-  [30, 25, 1012, -6],
-  [36, 22, 1017, 0],
-  [45, 20, 1020, 0],
-  [100, 17, 1024, 0],
-  [120, 16, 1025, 0],
-  [220, 11, 1029, 0],
-  [366, 7, 1031, 0],
-  [547, 5, 1032, 0],
-  [570, 5, 1032, 0],
+  [8, 61, 979, -105],
+  [11, 56, 987, -94],
+  [17, 49, 994, -69],
+  [25, 41, 1002, -19],
+  [30, 35, 1009, -6],
+  [36, 27, 1016, 0],
+  [45, 23, 1019, 0],
+  [100, 20, 1021, 0],
+  [120, 19, 1022, 0],
+  [220, 14, 1025, 0],
+  [366, 10, 1028, 0],
+  [547, 7, 1030, 0],
+  [570, 7, 1030, 0],
   [728, 5, 1032, 0],
   [741, 6, 1031, 0],
   [747, 9, 1028, 0],
@@ -95,6 +96,8 @@ export function studioMesh(layout) {
     [-8000, y, z, 0, 0],
     [8000, y, z, 0, 0],
   ];
+  const view = horizon(layout, size);
+  seascape(quad, view);
   const wall = -560;
   quad(0, ...span(-8000, wall), ...span(floor, wall));
   quad(0, ...span(floor, wall), ...span(floor, edge));
@@ -111,5 +114,5 @@ export function studioMesh(layout) {
     quad,
     items.filter((p) => p.z >= 0),
   );
-  return { vertices: new Float32Array(data), size };
+  return { vertices: new Float32Array(data), size, view };
 }

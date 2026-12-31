@@ -1,13 +1,16 @@
 // World units match the original cabinet photograph. The glass is the
 // XY plane, Y points down and positive Z comes out of the screen.
 export const eye = 1900;
+// At this viewport ratio the unzoomed aperture reaches 1.15:1.
+// The two wallpaper crops have different rails and pixel scales.
+export const verticalScreen = '(max-aspect-ratio: 8/9)';
 
 export function frame(w, h, zoom, touch) {
   const short = h < 480 && w > h * 1.25 && touch;
-  const extent = zoom ? 580 : short ? 794 : 922;
+  const extent = zoom ? 580 : short ? 794 : !touch && w / h > 1.26 && h >= 700 ? 1050 : 922;
   const scale = Math.min(w / (zoom ? 908 : 1010), h / extent);
   const extra = Math.max(0, h / scale - extent);
-  const center = zoom ? h / 2 : h / 2 - (short ? 32 : 96) * scale;
+  const center = zoom ? h / 2 : h / 2 - (short ? 32 : 82) * scale;
   const portrait = w / h < 0.94;
   return {
     w,
@@ -29,7 +32,7 @@ export function frame(w, h, zoom, touch) {
 export function project(layout, travel, look = { x: 0, y: 0 }) {
   const { w, h, scale, center, portrait } = layout;
   const away = 1 - travel;
-  const far = portrait ? 0.49 : Math.max(0.405, Math.min(0.565, 0.433 + (w / h - 1.6) * 0.062));
+  const far = portrait ? 0.49 : Math.max(0.405, Math.min(0.565, 0.461 + (w / h - 1.6) * 0.062));
   const ratio = far + (1 - far) * travel;
   const yaw = (portrait ? -0.087 : -0.175) * away;
   const pitch = -(portrait ? 0.132 : 0.126) * away;

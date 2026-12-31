@@ -1,3 +1,4 @@
+import { horizon, maple } from './horizon.js';
 import { roomSize } from './study-mesh.js';
 import { props } from './study-props.js';
 import { eye, project } from './study-camera.js';
@@ -8,8 +9,53 @@ const translate = (x, y, z) => `translate3d(${x}px,${y}px,${z}px)`;
 const scale = (s) => `scale3d(${s},${s},${s})`;
 const box = (w, h) => ({ width: `${w}px`, height: `${h}px` });
 
+function outside(view, layer) {
+  const { width, height, x, y, z, crop, track, length } = view;
+  const unit = Math.min(1580 / width, 1320 / height);
+  const w = width * unit,
+    h = height * unit;
+  const [u, v, du, dv] = crop;
+  const sky = layer('room', `${translate(x, y, z)} ${scale(1 / unit)}`, {
+    ...box(w, h),
+    overflow: 'hidden',
+    backgroundSize: `${w / du}px ${h / dv}px`,
+    backgroundPosition: `${(-u * w) / du}px ${(-v * h) / dv}px`,
+  });
+  sky.className = 'horizon';
+  const car = document.createElement('canvas');
+  Object.assign(car.style, {
+    position: 'absolute',
+    width: `${length * 100}%`,
+    bottom: `${(1 - track) * 100}%`,
+    left: 0,
+  });
+  sky.append(car);
+  let ready = false;
+  return (state) => {
+    car.hidden = state.train < 0;
+    if (car.hidden) return;
+    if (!ready) {
+      car.width = state.car.width;
+      car.height = state.car.height;
+      car.getContext('2d').drawImage(state.car, 0, 0);
+      ready = true;
+    }
+    car.style.transform = `translateX(${(state.train / length - 1) * 100}%)`;
+  };
+}
 function backdrop(layout, layer) {
-  const { width, height, anchor, edge } = roomSize(layout);
+  const view = horizon(layout, roomSize(layout));
+  const train = outside(view, layer);
+  const branch = maple(view);
+  prop(layer, {
+    ...branch,
+    atlas: 'right',
+    crop: [407, 961, 1243, 1240],
+    x: branch.x + branch.width / 2,
+    y: branch.y + branch.height,
+  });
+
+  const { width, height, anchor, edge, origin: pivot } = roomSize(layout);
   const { floor } = layout;
   const wall = 1 + 560 / eye;
   const origin = floor - height * anchor;
@@ -18,11 +64,26 @@ function backdrop(layout, layer) {
   // Use texture-sized backing layers. Only the projected area should be
   // large on screen, never an 8K offscreen bitmap of an entire wall.
   const unit = Math.min(1, 1520 / width, 1400 / height);
+  const [u, v, r, b] = view.bounds;
+  const x = u * width * unit,
+    right = r * width * unit,
+    y = v * height * unit,
+    bottom = b * height * unit;
   const texture = { backgroundSize: `${width * unit}px ${height * unit}px` };
-  layer('room', `${translate((-width * wall) / 2, origin * wall, -560)} ${scale(wall / unit)}`, {
+  layer('room', `${translate(-width * wall * pivot, origin * wall, -560)} ${scale(wall / unit)}`, {
     ...texture,
     ...box(width * unit, (back - origin) * unit + 2),
+    clipPath: `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${x}px ${y}px,${right}px ${y}px,${right}px ${bottom}px,${x}px ${bottom}px,${x}px ${y}px)`,
   });
+  // Keep the switchboard at its native proportions, anchored to the jamb.
+  if (!layout.portrait && width > height * 2) {
+    const panel = height * 2;
+    const start = ((u - pivot) * width - u * panel) * wall;
+    layer('room', `${translate(start, origin * wall, -560)} ${scale(wall / unit)}`, {
+      ...box(u * panel * unit, (back - origin) * unit + 2),
+      backgroundSize: `${panel * unit}px ${height * unit}px`,
+    });
+  }
   // Intersect the image's viewing rays with the horizontal tabletop.
   const slope = eye / floor;
   const desk = [
@@ -50,6 +111,11 @@ function backdrop(layout, layer) {
     backgroundPosition: `0 ${(origin - back) * unit}px`,
     maskImage: edges,
   });
+  const lamp = layer('', `${translate(-1340, floor, 600)} rotateX(-90deg)`, {
+    ...box(1180, 1080),
+    background: 'radial-gradient(ellipse closest-side,#ff8e4290,transparent)',
+  });
+  lamp.className = 'lamplight';
   const k = 1 - edge / eye;
   layer('', `${translate(-width * k, floor, edge)} ${scale(k / unit)}`, {
     ...box(width * unit * 2, height * unit),
@@ -62,6 +128,7 @@ function backdrop(layout, layer) {
     maskImage: `linear-gradient(black 55%,transparent),${edges}`,
     maskComposite: 'intersect',
   });
+  return train;
 }
 
 function shadow(layer, spot) {
@@ -92,6 +159,7 @@ function prop(layer, item) {
 function cabinet(layer, layout) {
   const { extra } = layout;
   const face = layer('', translate(-519, -356 - extra / 2, 0), { ...box(1038, 836 + extra) });
+  face.className = 'housing';
   const parts = [];
   function strip(top, size, y, span) {
     const node = document.createElement('div');
@@ -108,8 +176,9 @@ function cabinet(layer, layout) {
   strip(0, 121, 0, 121);
   strip(120, 451 + extra, 120, 451);
   strip(570 + extra, 266, 570, 266);
-  parts[0].style.clipPath = 'polygon(5% 1%,95% 1%,98% 25%,99% 100%,1.5% 100%,2% 25%)';
-  parts[1].style.clipPath = 'polygon(1.5% 0,99% 0,99.4% 100%,.6% 100%)';
+  parts[0].style.clipPath =
+    'polygon(6% 7%,94% 7%,97.7% 31%,98.4% 100%,1.9% 100%,2.8% 31%,4.6% 17%)';
+  parts[1].style.clipPath = 'polygon(1.9% 0,98.4% 0,99.2% 100%,.8% 100%)';
   parts[2].style.clipPath =
     'polygon(.6% 0,99.4% 0,99.4% 66%,98% 70%,96.5% 88%,93% 88%,93% 97%,87% 97%,87% 88%,12% 88%,12% 97%,7% 97%,7% 88%,3.3% 88%,1.5% 70%,.6% 66%)';
   const spill = document.createElement('div');
@@ -248,6 +317,7 @@ export function layeredStudy(canvas, rig) {
   canvas.style.visibility = 'hidden';
   let layers = [],
     details,
+    train,
     frame;
   function layer(texture, local, style) {
     const node = document.createElement('div');
@@ -265,9 +335,9 @@ export function layeredStudy(canvas, rig) {
       root.replaceChildren();
       layers = [];
       const { scale: s, w, center, floor } = layout;
-      backdrop(layout, layer);
+      train = backdrop(layout, layer);
       const items = props(layout);
-      for (const item of items) shadow(layer, { ...item, y: floor });
+      for (const item of items) shadow(layer, item.contact);
       shadow(layer, { x: 0, y: floor, z: -80, width: 1230 });
       shadow(layer, { x: 0, y: floor, z: 460, width: 1100 });
       for (const item of items.filter((p) => p.z < 0)) prop(layer, item);
@@ -292,6 +362,7 @@ export function layeredStudy(canvas, rig) {
         }
       }
       root.classList.toggle('unlit', !state.lamp);
+      train(state);
       details(images, state);
     },
   };

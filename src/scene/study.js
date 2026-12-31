@@ -1,6 +1,10 @@
 import { layeredStudy } from './layered-study.js';
 import { renderStudy } from './study-renderer.js';
 import { project, frame } from './study-camera.js';
+import { roomSize } from './study-mesh.js';
+import { horizon } from './horizon.js';
+import { railway } from './crossing.js';
+import { railcar } from './railcar.js';
 import { flight } from './study-flight.js';
 
 // Trace one quarter of the aperture, then reflect its Bézier controls.
@@ -83,17 +87,30 @@ function accelerated(canvas) {
 
 export async function study(elements, resources) {
   const { canvas, glass, rig } = elements;
+  const reflection = document.createElement('div');
+  reflection.className = 'reflection';
+  glass.append(reflection);
   const loading = plates(resources);
   let renderer = accelerated(canvas) ?? layeredStudy(canvas, rig);
   let [images] = await Promise.all([loading, document.fonts.load('700 14px Jet')]);
-  const state = { lamp: true, on: true, knobs: [0, 0, 0], glow: [0.48, 0.64, 0.97] };
+  const state = {
+    car: railcar(false),
+    train: -1,
+    light: 1,
+    lamp: true,
+    on: true,
+    knobs: [0, 0, 0],
+    glow: [0.75, 0.58, 0.78],
+  };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let zoom = false,
     layout,
+    view,
     request = 0,
     last = 0;
   const offset = { x: 0, y: 0 },
     aim = { x: 0, y: 0 };
+  const train = railway(elements, state, reduced, invalidate);
   const arc = flight(paint, () => {
     document.body.classList.remove('approaching');
     document.body.classList.add('ready');
@@ -103,11 +120,13 @@ export async function study(elements, resources) {
   }
   function paint(progress) {
     if (!layout) return;
-    const pose = project(layout, progress, offset);
+    const distance = progress * train.travel;
+    const pose = project(layout, distance, offset);
     const room = layout.portrait ? images.alcove : images.studio;
     renderer.draw(pose, { ...images, room }, state);
-    rig.style.transform = progress === 1 ? '' : `matrix3d(${pose.dom})`;
-    if (progress === 1) glass.style.setProperty('--glint', `${14 + offset.x * 0.22}%`);
+    rig.style.transform = distance === 1 ? '' : `matrix3d(${pose.dom})`;
+    if (progress === 1)
+      reflection.style.transform = `translate3d(${offset.x * 0.17}%, ${offset.y * 0.08}%, 0)`;
   }
   function draw(now) {
     request = 0;
@@ -115,7 +134,12 @@ export async function study(elements, resources) {
     const follow = 1 - Math.exp(-Math.min(180, Math.max(0, now - last)) / 65);
     offset.x += (aim.x - offset.x) * follow;
     offset.y += (aim.y - offset.y) * follow;
+    const light = Number(state.lamp);
+    state.light += (light - state.light) * Math.min(follow, 0.33);
+    if (Math.abs(state.light - light) < 0.005 || reduced.matches) state.light = light;
+    else invalidate();
     last = now;
+    if (train.update(now, view)) invalidate();
     paint(arc.position);
     if (Math.hypot(offset.x - aim.x, offset.y - aim.y) > 0.45) invalidate();
   }
@@ -127,6 +151,8 @@ export async function study(elements, resources) {
     place(elements, layout, zoom);
     if (!renderer.animate) paintSize(canvas, w, h);
     renderer.resize(layout);
+    view = horizon(layout, roomSize(layout));
+    train.update(performance.now(), view);
     arc.frame(renderer.animate, reduced.matches || zoom);
   }
   window.addEventListener('resize', resize);
@@ -153,7 +179,7 @@ export async function study(elements, resources) {
   window.addEventListener(
     'pointerdown',
     (event) => {
-      if (event.target.closest?.('button')) arc.hold();
+      if (event.target.closest?.('button, .train')) arc.hold();
     },
     true,
   );
@@ -167,7 +193,9 @@ export async function study(elements, resources) {
       paint(arc.position);
     },
     connect: arc.connect,
+    train,
     zoom() {
+      train.back(true);
       zoom = !zoom;
       aim.x = 0;
       aim.y = 0;
@@ -183,11 +211,14 @@ export async function study(elements, resources) {
       state.on = on;
       invalidate();
     },
-    color(hex) {
-      state.glow = hex
-        .slice(1)
-        .match(/../g)
-        .map((value) => parseInt(value, 16) / 255);
+    color(sky, accent) {
+      const rgb = (hex) =>
+        hex
+          .slice(1)
+          .match(/../g)
+          .map((value) => parseInt(value, 16) / 255);
+      const color = rgb(accent);
+      state.glow = rgb(sky).map((value, i) => 0.56 * value + 0.44 * color[i]);
       invalidate();
     },
     adjust(i, value) {

@@ -33,8 +33,11 @@ export function dials({ hardware, glass, scene, toggle }) {
     knob.onpointerdown = (e) => {
       knob.setPointerCapture(e.pointerId);
       const initial = values[i];
-      knob.onpointermove = (move) =>
-        turn(initial + move.clientX - e.clientX + e.clientY - move.clientY);
+      knob.onpointermove = (move) => {
+        const next = initial + move.clientX - e.clientX + e.clientY - move.clientY;
+        // The centre detent of the 1702's colour control.
+        turn(i === 2 && Math.abs(next) <= 3 ? 0 : next);
+      };
     };
     knob.onlostpointercapture = () => {
       knob.onpointermove = null;

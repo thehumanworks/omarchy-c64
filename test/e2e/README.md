@@ -36,6 +36,12 @@ through texture updates, reduced motion and context loss. The unit tests
 in `test/unit/scene/study-camera.test.js` check projection and motion
 independently of the frame rate.
 
+`crossing.spec.js` checks the ticket, zoom and touch return paths in
+reduced motion. It leaves a variable in the shell to check that the same
+guest survives the trip. The projection tests in
+`test/unit/scene/crossing.test.js` check the rail against the window sill
+from portrait to panorama.
+
 `mobile-desktop.spec.js` checks
 touch focus, launcher hit targets, terminal key sequences in Bash, finger
 scrolling, narrow window switching and text editing. It simulates changes to

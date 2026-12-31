@@ -404,13 +404,16 @@
       inset: 16% 4% 5%;
     }
     .brand {
-      top: 19%;
+      top: 16%;
+    }
+    .brand h1 {
+      width: 44%;
     }
     .brand p {
       font-size: 2.6cqw;
     }
     .welcome .dock {
-      top: 57%;
+      top: 62%;
       gap: 1cqw;
       font-size: 2.85cqw;
     }
@@ -419,8 +422,8 @@
       gap: 0.22em;
     }
     .dock svg {
-      width: 7.8cqw;
-      height: 7.8cqw;
+      width: 6.6cqw;
+      height: 6.6cqw;
     }
     .welcome .hint {
       bottom: 1%;

@@ -31,6 +31,18 @@ that route. Both editions ship together. Only the desktop starts a worker.
   keyboard and individual props occupy different depths. On software GL,
   unavailable WebGL2 or context loss, `layered-study.js` projects those
   surfaces with CSS transforms and the Web Animations API.
+- `scene/horizon.js` calibrates the opening in each room texture and
+  projects its contents behind the wall. Both renderers use that rectangle
+  for a second, independently scaled view of the bay. Keep the trestle at
+  67% of its height. The maple has a separate depth and shares the right
+  prop atlas. Both texture resolutions use the same coordinates.
+- `scene/crossing.js` runs the optional 17:02 departure. It multiplies the
+  camera approach by the excursion position, without replacing the live
+  glass or changing the startup clock. `railcar.js` draws pixel and detailed
+  elevations from one plan. The wallpaper breakpoint in `site/desktop.css`
+  follows `verticalScreen` in `study-camera.js`. Keep the two rails aligned
+  to 62% (landscape) and 49% (portrait) of the aperture. The sound control
+  gates the synthesized chime and panned wheels in `audio/departure.js`.
 - `runtime/desktop.js` attaches the window manager, apps and guest to the
   existing controls. `runtime/catalog.js` supplies labels and shortcuts.
   Each workspace shows at most one terminal and one companion. A second tool

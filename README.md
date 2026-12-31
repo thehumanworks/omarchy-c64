@@ -40,10 +40,21 @@ persistent storage or package manager. Install links to the full PC image.
 | Close focused window | Alt + W             |
 | All shortcuts        | Alt + K             |
 
-The Omarchy mark opens the launcher. You can also click the desk lamp,
-books, floppies and keyboard. Drag a dial or use its arrow keys. The power
-switch suspends the guest. Use **Links → C64 edition** or append `#c64` to
-visit the original BASIC interface with its documents and touch rocker.
+The Omarchy mark opens the launcher. The books open the manual, the
+floppies open Install and the keyboard starts Terminal. Drag a dial or
+use its arrow keys. The power switch suspends the guest. Use **Links →
+C64 edition** or append `#c64` to visit the original BASIC interface with
+its documents and touch rocker.
+
+## The 17:02 from Seto
+
+Click the train in the wallpaper or the ticket on the monitor. Follow it
+through the window, then tap the screen or ticket to return. Escape brings
+you straight back. Your workspace stays open. With reduced motion, the
+ticket switches between two still views.
+
+Try the desk lamp while you're away from the keyboard. Enable sound in the
+top bar before departure to hear the platform chime and wheels.
 
 ## On a phone
 

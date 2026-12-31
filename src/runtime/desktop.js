@@ -1,3 +1,5 @@
+import { verticalScreen } from '../scene/study-camera.js';
+import { departure } from '../audio/departure.js';
 import { Snd } from '../audio/sid.js';
 import { apps } from './catalog.js';
 import { dials } from '../input/dials.js';
@@ -139,6 +141,10 @@ export function desktop(resources, boot, view) {
     Snd.key();
   }
   Snd.setVol(0);
+  scene.train.connect(() => {
+    if (enlarged) changeZoom();
+    if (Snd.ctx && Snd.vol) return departure(Snd.ctx, Snd.master);
+  });
   const guest = createGuest(boot, (name) => {
     if (name !== ctx.theme && Object.hasOwn(resources.themes, name)) setTheme(name, false);
   });
@@ -148,10 +154,12 @@ export function desktop(resources, boot, view) {
     if (record.startsWith('launch ') && Object.hasOwn(apps, record.slice(7))) open(record.slice(7));
   });
   let art = 0;
-  const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+  const portrait = matchMedia(verticalScreen);
   portrait.addEventListener('change', paintWallpaper);
   function paintWallpaper() {
+    glass.classList.toggle('coast', art === 0);
     const images = [portrait.matches ? view.portrait : view.fuji, resources.forest, resources.mesa];
+    scene.color(['#f09191', '#71cca7', '#f19c60'][art], resources.themes[ctx.theme].accent);
     glass.style.backgroundImage = `url("${images[art]}")`;
   }
   function wallpaper() {
@@ -172,7 +180,6 @@ export function desktop(resources, boot, view) {
     )
       art = 1;
     wallpaper();
-    scene.color(colors.accent);
     guest.apply(name, colors, notify);
   }
   function toggle() {
