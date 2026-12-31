@@ -8,3 +8,4 @@ test-results/
 .claude/worktrees/
 .cursor/hooks/state/
 .cache/verification/
+.direnv
